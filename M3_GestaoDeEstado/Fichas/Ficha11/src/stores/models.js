@@ -35,7 +35,13 @@ export const useModelsStore = defineStore('models', {
   }),
   getters: {
     totalModelos: (state) => state.modelos.length,
-    totalTokens: (state) => state.modelos.reduce((soma, modelo) => soma + modelo.tokens, 0),
+    totalTokens: (state) => {
+      let soma = 0
+      for (const modelo of state.modelos) {
+        soma = soma + modelo.tokens
+      }
+      return soma
+    },
   },
   actions: {
     registarLog(tipo, mensagem) {
@@ -54,10 +60,10 @@ export const useModelsStore = defineStore('models', {
       if (!dados.versao || dados.versao.trim() === '') {
         throw new Error('A versão do modelo é obrigatória.')
       }
-      if (!Number.isInteger(dados.tokens) || dados.tokens < 0) {
+      if (dados.tokens === '' || dados.tokens % 1 !== 0 || dados.tokens < 0) {
         throw new Error('Os tokens devem ser um número inteiro não negativo.')
       }
-      if (!Number.isInteger(dados.threshold) || dados.threshold < 0) {
+      if (dados.threshold === '' || dados.threshold % 1 !== 0 || dados.threshold < 0) {
         throw new Error('O threshold deve ser um número inteiro não negativo.')
       }
     },
@@ -110,8 +116,11 @@ export const useModelsStore = defineStore('models', {
       }
 
       const anterior = modelo.tokens
+      modelo.tokens = modelo.tokens - quantidade
       // Nunca fica negativo
-      modelo.tokens = Math.max(0, modelo.tokens - quantidade)
+      if (modelo.tokens < 0) {
+        modelo.tokens = 0
+      }
 
       // Os avisos só são emitidos no momento em que o limite é atingido (uma vez por ocorrência)
       if (anterior > modelo.threshold && modelo.tokens <= modelo.threshold && modelo.tokens > 0) {

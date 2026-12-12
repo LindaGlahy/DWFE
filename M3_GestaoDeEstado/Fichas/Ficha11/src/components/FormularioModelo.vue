@@ -16,10 +16,6 @@
 <script>
 import { useModelsStore } from '@/stores/models'
 
-function camposVazios() {
-  return { nome: '', versao: '', descricao: '', tokens: '', threshold: '' }
-}
-
 export default {
   props: {
     // Modelo em edição (null quando se está a criar um novo)
@@ -32,7 +28,11 @@ export default {
   data() {
     return {
       store: useModelsStore(),
-      ...camposVazios(),
+      nome: '',
+      versao: '',
+      descricao: '',
+      tokens: '',
+      threshold: '',
     }
   },
   watch: {
@@ -44,7 +44,7 @@ export default {
         this.tokens = novo.tokens
         this.threshold = novo.threshold
       } else {
-        Object.assign(this, camposVazios())
+        this.limpar()
       }
     },
   },
@@ -63,14 +63,21 @@ export default {
         } else {
           this.store.adicionarModelo(dados)
         }
-        Object.assign(this, camposVazios())
+        this.limpar()
         this.$emit('terminar')
       } catch (error) {
         this.store.registarLog('erro', error.message)
       }
     },
+    limpar() {
+      this.nome = ''
+      this.versao = ''
+      this.descricao = ''
+      this.tokens = ''
+      this.threshold = ''
+    },
     cancelar() {
-      Object.assign(this, camposVazios())
+      this.limpar()
       this.$emit('terminar')
     },
   },
