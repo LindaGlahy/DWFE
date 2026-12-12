@@ -28,8 +28,11 @@ export default {
   },
   methods: {
     alterarQuantidade(alteracao) {
+      this.quantidade = this.quantidade + alteracao
       // A regra do mínimo é aplicada no pai
-      this.quantidade = Math.max(1, this.quantidade + alteracao)
+      if (this.quantidade < 1) {
+        this.quantidade = 1
+      }
     },
     formatar(valor) {
       return valor.toFixed(2).replace('.', ',')
