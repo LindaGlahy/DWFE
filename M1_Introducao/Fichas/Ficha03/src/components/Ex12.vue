@@ -2,7 +2,7 @@
   <div class="cartao">
     <img :src="imagem" :alt="'Fotografia de ' + nome" />
     <h3>{{ nome }}</h3>
-    <p>{{ siglaCurso() }} — {{ ano }}.º ano</p>
+    <p>{{ curso }} — {{ ano }}.º ano</p>
 
     <button @click.prevent="mostrarEmail = !mostrarEmail">
       {{ mostrarEmail ? 'Ocultar email' : 'Mostrar email' }}
@@ -31,14 +31,6 @@ export default {
     }
   },
   methods: {
-    siglaCurso() {
-      // "Tecnologias e Desenvolvimento Web" -> "TDW" (ignora palavras pequenas como "e")
-      return this.curso
-        .split(' ')
-        .filter((palavra) => palavra.length > 1)
-        .map((palavra) => palavra[0])
-        .join('')
-    },
     alterarEstado() {
       this.ativo = !this.ativo
     },
