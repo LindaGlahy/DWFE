@@ -23,7 +23,7 @@
           <td>{{ episodio.number }}</td>
           <td>{{ episodio.airdate }}</td>
           <td>{{ episodio.name }}</td>
-          <td>{{ episodio.rating.average ?? '—' }}</td>
+          <td>{{ episodio.rating.average }}</td>
         </tr>
       </tbody>
     </table>

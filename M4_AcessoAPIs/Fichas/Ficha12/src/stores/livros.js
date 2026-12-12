@@ -36,16 +36,6 @@ export const useLivrosStore = defineStore('livros', {
         throw error
       }
     },
-    async substituirLivro(id, livro) {
-      try {
-        // PUT substitui o registo completo
-        await api.put(API_BASE_URL, `livros/${id}`, livro)
-        await this.listarLivros()
-      } catch (error) {
-        console.error('Erro na store ao substituir livro:', error)
-        throw error
-      }
-    },
     async eliminarLivro(id) {
       try {
         await api.del(API_BASE_URL, `livros/${id}`)
