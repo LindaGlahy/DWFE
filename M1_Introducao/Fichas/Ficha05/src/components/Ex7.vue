@@ -34,10 +34,18 @@ export default {
   },
   computed: {
     valoresValidos() {
-      // Um campo vazio fica com o valor '' (string), por isso não passa nestas validações
-      const quantidadeValida = Number.isInteger(this.quantidade) && this.quantidade > 0
-      const precoValido = typeof this.precoUnitario === 'number' && this.precoUnitario >= 0
-      return quantidadeValida && precoValido
+      // Um campo vazio fica com o valor '' (texto)
+      if (this.quantidade === '' || this.precoUnitario === '') {
+        return false
+      }
+      // A quantidade tem de ser um número inteiro positivo
+      if (this.quantidade <= 0 || this.quantidade % 1 !== 0) {
+        return false
+      }
+      if (this.precoUnitario < 0) {
+        return false
+      }
+      return true
     },
     total() {
       return this.quantidade * this.precoUnitario

@@ -102,7 +102,7 @@ export default {
         workshop: this.workshop,
         modalidade: this.modalidade,
         // Cópia do array para que alterações no formulário não mudem esta inscrição
-        interesses: [...this.interesses],
+        interesses: this.interesses.slice(),
       })
       this.limpar()
     },

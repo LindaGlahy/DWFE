@@ -27,8 +27,11 @@ export default {
       this.contador = 0
     },
     alterar(valor) {
+      this.contador = this.contador + valor
       // 5. O contador nunca fica negativo
-      this.contador = Math.max(0, this.contador + valor)
+      if (this.contador < 0) {
+        this.contador = 0
+      }
     },
   },
 }

@@ -44,24 +44,23 @@
 </template>
 
 <script>
-// Devolve sempre um objeto novo (e um array novo) com os valores iniciais
-function perfilInicial() {
-  return {
-    nome: 'Ana',
-    apresentacao: 'Estudante de desenvolvimento Web',
-    novidades: false,
-    interesses: ['Vue'],
-    modalidade: 'Online',
-  }
-}
-
 export default {
   data() {
-    return perfilInicial()
+    return {
+      nome: 'Ana',
+      apresentacao: 'Estudante de desenvolvimento Web',
+      novidades: false,
+      interesses: ['Vue'],
+      modalidade: 'Online',
+    }
   },
   methods: {
     reporPerfil() {
-      Object.assign(this, perfilInicial())
+      this.nome = 'Ana'
+      this.apresentacao = 'Estudante de desenvolvimento Web'
+      this.novidades = false
+      this.interesses = ['Vue']
+      this.modalidade = 'Online'
     },
   },
 }
