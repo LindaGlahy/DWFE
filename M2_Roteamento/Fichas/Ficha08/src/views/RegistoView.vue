@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import { obterUtilizadores, guardarUtilizadores, gerarId } from '../services/storage.js'
+import { obterUtilizadores, guardarUtilizadores } from '../services/storage.js'
 
 export default {
   data() {
@@ -39,44 +39,47 @@ export default {
     }
   },
   methods: {
-    validar(emailNormalizado, utilizadores) {
-      const erros = {}
-      if (this.nome.trim() === '') {
-        erros.nome = 'O nome é obrigatório.'
-      }
-      if (emailNormalizado === '') {
-        erros.email = 'O email é obrigatório.'
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
-        erros.email = 'O email não tem um formato válido.'
-      } else if (utilizadores.some((u) => u.email === emailNormalizado)) {
-        erros.email = 'Já existe uma conta com este email.'
-      }
-      if (this.password === '') {
-        erros.password = 'A palavra-passe é obrigatória.'
-      } else if (this.password.length < 6) {
-        erros.password = 'A palavra-passe deve ter pelo menos 6 caracteres.'
-      }
-      if (this.confirmacao === '') {
-        erros.confirmacao = 'A confirmação é obrigatória.'
-      } else if (this.confirmacao !== this.password) {
-        erros.confirmacao = 'As palavras-passe não coincidem.'
-      }
-      return erros
-    },
     registar() {
-      const emailNormalizado = this.email.trim().toLowerCase()
+      const email = this.email.trim().toLowerCase()
       const utilizadores = obterUtilizadores()
+      let valido = true
+      this.erros = {}
 
-      this.erros = this.validar(emailNormalizado, utilizadores)
-      if (Object.keys(this.erros).length > 0) {
+      if (this.nome.trim() === '') {
+        this.erros.nome = 'O nome é obrigatório.'
+        valido = false
+      }
+
+      if (email === '') {
+        this.erros.email = 'O email é obrigatório.'
+        valido = false
+      } else if (!email.includes('@') || !email.includes('.')) {
+        this.erros.email = 'O email não tem um formato válido.'
+        valido = false
+      } else if (utilizadores.find((u) => u.email === email)) {
+        this.erros.email = 'Já existe uma conta com este email.'
+        valido = false
+      }
+
+      if (this.password.length < 6) {
+        this.erros.password = 'A palavra-passe deve ter pelo menos 6 caracteres.'
+        valido = false
+      }
+
+      if (this.confirmacao !== this.password) {
+        this.erros.confirmacao = 'As palavras-passe não coincidem.'
+        valido = false
+      }
+
+      if (!valido) {
         return
       }
 
       // O perfil é sempre user: o formulário não permite escolher admin
       utilizadores.push({
-        id: gerarId(),
+        id: Date.now(),
         nome: this.nome.trim(),
-        email: emailNormalizado,
+        email: email,
         password: this.password,
         perfil: 'user',
       })

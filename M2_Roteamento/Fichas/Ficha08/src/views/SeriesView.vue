@@ -60,29 +60,38 @@ export default {
     categorias() {
       const lista = []
       for (const serie of this.series) {
-        if (!lista.includes(serie.categoria)) lista.push(serie.categoria)
+        if (!lista.includes(serie.categoria)) {
+          lista.push(serie.categoria)
+        }
       }
       return lista
     },
     plataformas() {
       const lista = []
       for (const serie of this.series) {
-        if (!lista.includes(serie.plataforma)) lista.push(serie.plataforma)
+        if (!lista.includes(serie.plataforma)) {
+          lista.push(serie.plataforma)
+        }
       }
       return lista
     },
     seriesFiltradas() {
-      const filtradas = this.series.filter(
-        (serie) =>
-          (this.categoria === '' || serie.categoria === this.categoria) &&
-          (this.plataforma === '' || serie.plataforma === this.plataforma),
-      )
-      // filter já devolve um array novo, por isso o sort não altera a coleção original
-      return filtradas.sort((a, b) =>
-        this.ordenacao === 'az'
-          ? a.titulo.localeCompare(b.titulo, 'pt')
-          : b.titulo.localeCompare(a.titulo, 'pt'),
-      )
+      // Trabalha sobre uma cópia, para o sort não alterar a coleção original
+      let lista = this.series.slice()
+
+      if (this.categoria !== '') {
+        lista = lista.filter((serie) => serie.categoria === this.categoria)
+      }
+      if (this.plataforma !== '') {
+        lista = lista.filter((serie) => serie.plataforma === this.plataforma)
+      }
+
+      if (this.ordenacao === 'az') {
+        lista.sort((a, b) => a.titulo.localeCompare(b.titulo, 'pt'))
+      } else {
+        lista.sort((a, b) => b.titulo.localeCompare(a.titulo, 'pt'))
+      }
+      return lista
     },
   },
   methods: {
