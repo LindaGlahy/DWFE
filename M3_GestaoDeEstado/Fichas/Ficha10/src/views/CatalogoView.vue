@@ -44,15 +44,6 @@
 <script>
 import { useGamesStore } from '@/stores/games'
 
-function controlosIniciais() {
-  return {
-    pesquisa: '',
-    genero: '',
-    estado: 'todos',
-    ordenacao: 'nome-az',
-  }
-}
-
 export default {
   data() {
     return {
@@ -60,7 +51,10 @@ export default {
       carregando: true,
       erro: '',
       // Pesquisa, filtros e ordenação no estado local da vista
-      ...controlosIniciais(),
+      pesquisa: '',
+      genero: '',
+      estado: 'todos',
+      ordenacao: 'nome-az',
     }
   },
   async created() {
@@ -68,18 +62,20 @@ export default {
       await this.games.carregarJogos()
     } catch (error) {
       this.erro = error.message
-    } finally {
-      this.carregando = false
     }
+    this.carregando = false
   },
   computed: {
     jogosFiltrados() {
+      // Trabalha sobre uma cópia, para não alterar o catálogo original
+      let lista = this.games.jogos.slice()
+
       const texto = this.pesquisa.trim().toLowerCase()
-      let lista = this.games.jogos.filter(
-        (jogo) =>
-          jogo.nome.toLowerCase().includes(texto) &&
-          (this.genero === '' || jogo.genero === this.genero),
-      )
+      lista = lista.filter((jogo) => jogo.nome.toLowerCase().includes(texto))
+
+      if (this.genero !== '') {
+        lista = lista.filter((jogo) => jogo.genero === this.genero)
+      }
 
       if (this.estado === 'jogados') {
         lista = lista.filter((jogo) => this.games.jogosJogados.includes(jogo))
@@ -87,24 +83,24 @@ export default {
         lista = lista.filter((jogo) => this.games.jogosAJogar.includes(jogo))
       }
 
-      // Ordena uma cópia para não alterar o catálogo original
-      return [...lista].sort((a, b) => {
-        switch (this.ordenacao) {
-          case 'nome-za':
-            return b.nome.localeCompare(a.nome, 'pt')
-          case 'ano-asc':
-            return a.ano - b.ano
-          case 'ano-desc':
-            return b.ano - a.ano
-          default:
-            return a.nome.localeCompare(b.nome, 'pt')
-        }
-      })
+      if (this.ordenacao === 'nome-az') {
+        lista.sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
+      } else if (this.ordenacao === 'nome-za') {
+        lista.sort((a, b) => b.nome.localeCompare(a.nome, 'pt'))
+      } else if (this.ordenacao === 'ano-asc') {
+        lista.sort((a, b) => a.ano - b.ano)
+      } else {
+        lista.sort((a, b) => b.ano - a.ano)
+      }
+      return lista
     },
   },
   methods: {
     repor() {
-      Object.assign(this, controlosIniciais())
+      this.pesquisa = ''
+      this.genero = ''
+      this.estado = 'todos'
+      this.ordenacao = 'nome-az'
     },
   },
 }

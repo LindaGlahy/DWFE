@@ -42,9 +42,8 @@ export default {
       await this.games.carregarJogos()
     } catch (error) {
       this.erro = error.message
-    } finally {
-      this.carregando = false
     }
+    this.carregando = false
   },
   computed: {
     jogo() {

@@ -40,15 +40,15 @@
 <script>
 import { useGamesStore } from '@/stores/games'
 
-function formularioVazio() {
-  return { nome: '', genero: '', ano: '', capa: '', sinopse: '' }
-}
-
 export default {
   data() {
     return {
       games: useGamesStore(),
-      ...formularioVazio(),
+      nome: '',
+      genero: '',
+      ano: '',
+      capa: '',
+      sinopse: '',
       mensagem: '',
       tipoMensagem: '',
     }
@@ -70,7 +70,7 @@ export default {
         this.mostrar('Preencha todos os campos.', 'erro')
         return
       }
-      if (!Number.isInteger(this.ano) || this.ano <= 0) {
+      if (this.ano % 1 !== 0 || this.ano <= 0) {
         this.mostrar('O ano deve ser um número inteiro positivo.', 'erro')
         return
       }
@@ -82,7 +82,11 @@ export default {
           capa: this.capa,
           sinopse: this.sinopse,
         })
-        Object.assign(this, formularioVazio())
+        this.nome = ''
+        this.genero = ''
+        this.ano = ''
+        this.capa = ''
+        this.sinopse = ''
         this.mostrar('Jogo adicionado.', 'sucesso')
       } catch (error) {
         this.mostrar(error.message, 'erro')

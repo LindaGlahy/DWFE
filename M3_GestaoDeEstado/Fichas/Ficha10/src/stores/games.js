@@ -88,7 +88,8 @@ export const useGamesStore = defineStore('games', {
       if (!users.eAdmin) {
         throw new Error('Operação reservada ao administrador.')
       }
-      this.jogos.push({ id: Date.now(), ...jogo })
+      jogo.id = Date.now()
+      this.jogos.push(jogo)
     },
 
     removerJogo(id) {
