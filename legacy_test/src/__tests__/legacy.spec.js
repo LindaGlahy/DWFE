@@ -1,0 +1,233 @@
+import { describe, it, expect, beforeEach } from 'vitest'
+import { setActivePinia, createPinia } from 'pinia'
+import { mount } from '@vue/test-utils'
+import { useCatalogoStore } from '../stores/catalogo'
+import { useLegacyStore, calcularIP } from '../stores/legacy'
+import OdsIcone from '../components/OdsIcone.vue'
+import ods from '../../public/data/ods.json'
+import atividades from '../../public/data/atividades.json'
+import eventos from '../../public/data/eventos.json'
+import provas from '../../public/data/provas.json'
+
+// Cria as stores com o catálogo e um onboarding feito a 14/12/2026
+function preparar() {
+  const catalogo = useCatalogoStore()
+  catalogo.ods = ods
+  catalogo.atividades = atividades
+  catalogo.eventos = eventos
+  catalogo.provasComunidade = provas
+  catalogo.carregado = true
+
+  const legacy = useLegacyStore()
+  legacy.concluirOnboarding({ nome: 'Linda', tempo: '', areas: [], preferencias: [], atividades: [1, 4, 16] })
+  legacy.hoje = '2026-12-14'
+  legacy.inicioHistorico = '2026-12-14'
+  return legacy
+}
+
+// Junta à lista uma atividade de um ODS e regista-a
+function fazerAtividade(legacy, odsId, visibilidade, fotografia) {
+  const atividade = atividades.find((a) => a.odsId === odsId && !legacy.estaNaLista(a.id))
+  legacy.adicionarAtividade(atividade.id, 'teste')
+  const item = legacy.atividadesPorFazer.find((i) => i.atividadeId === atividade.id)
+  const resultado = legacy.registarAcao(item.id, visibilidade, fotografia)
+  legacy.cardsEscolha = null
+  return resultado
+}
+
+describe('Legacy', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('onboarding: 3 atividades, carta de boas-vindas e sugestão do dia', () => {
+    const legacy = preparar()
+    expect(legacy.atividadesPorFazer.length).toBe(3)
+    expect(legacy.cartasRecebidas.length).toBe(1)
+    expect(legacy.cartasRecebidas[0].tipo).toBe('boas_vindas')
+    expect(legacy.sugestaoDiaria).not.toBe(null)
+    expect(legacy.estadoODS[5]).toBe('por_descobrir')
+  })
+
+  it('IP conforme a visibilidade e a fotografia', () => {
+    expect(calcularIP('privada', false)).toBe(2)
+    expect(calcularIP('amigos', false)).toBe(4)
+    expect(calcularIP('amigos', true)).toBe(7)
+    expect(calcularIP('publica', false)).toBe(6)
+    expect(calcularIP('publica', true)).toBe(10)
+  })
+
+  it('só três ações sem fotografia dão IP por dia', () => {
+    const legacy = preparar()
+    fazerAtividade(legacy, 1, 'privada', '')
+    fazerAtividade(legacy, 2, 'amigos', '')
+    fazerAtividade(legacy, 3, 'publica', '')
+    const quarta = fazerAtividade(legacy, 4, 'privada', '')
+    expect(quarta.ip).toBe(0)
+    expect(legacy.saldoIP).toBe(12)
+    // Com fotografia continua a dar IP
+    fazerAtividade(legacy, 5, 'publica', 'foto.jpg')
+    expect(legacy.saldoIP).toBe(22)
+  })
+
+  it('a atividade acende o ODS e gera os dois cards', () => {
+    const legacy = preparar()
+    const item = legacy.atividadesPorFazer[0]
+    legacy.registarAcao(item.id, 'privada', '')
+    expect(legacy.estadoODS[item.odsId]).toBe('a_brilhar')
+    expect(legacy.cardsEscolha).not.toBe(null)
+    legacy.escolherCard('explorar')
+    expect(legacy.historicoEscolhas.explorar).toBe(1)
+    expect(legacy.cardsEscolha).toBe(null)
+    expect(legacy.tituloAtual).not.toBe('Por definir')
+  })
+
+  it('esmorece aos 7 dias, apaga aos 30 e reacende com anel dourado', () => {
+    const legacy = preparar()
+    fazerAtividade(legacy, 14, 'privada', '')
+    legacy.avancarDias(8)
+    expect(legacy.estadoODS[14]).toBe('a_esmorecer')
+    expect(legacy.pedidosAjuda.length).toBe(1)
+    legacy.avancarDias(23)
+    expect(legacy.estadoODS[14]).toBe('apagado')
+    fazerAtividade(legacy, 14, 'privada', '')
+    expect(legacy.estadoODS[14]).toBe('reacendido')
+  })
+
+  it('o sexto ODS a brilhar empurra o mais antigo para a esmorecer', () => {
+    const legacy = preparar()
+    for (let ods = 1; ods <= 5; ods++) {
+      fazerAtividade(legacy, ods, 'publica', 'foto.jpg')
+      legacy.avancarDias(1)
+    }
+    fazerAtividade(legacy, 6, 'publica', 'foto.jpg')
+    expect(legacy.odsABrilhar).toBe(5)
+    expect(legacy.estadoODS[1]).toBe('a_esmorecer')
+  })
+
+  it('validação: 3 sim dão bónus, 3 não deixam a prova privada com 2 IP, 14 dias sem votos', () => {
+    const legacy = preparar()
+    fazerAtividade(legacy, 1, 'publica', 'a.jpg')
+    fazerAtividade(legacy, 2, 'amigos', 'b.jpg')
+    fazerAtividade(legacy, 3, 'publica', 'c.jpg')
+    expect(legacy.saldoIP).toBe(27)
+    const a = legacy.provas[0]
+    const b = legacy.provas[1]
+    const c = legacy.provas[2]
+    for (let i = 0; i < 3; i++) legacy.votarProva(a.id, 'sim')
+    expect(a.estado).toBe('validada')
+    expect(legacy.saldoIP).toBe(32)
+    for (let i = 0; i < 3; i++) legacy.votarProva(b.id, 'nao')
+    expect(b.estado).toBe('rejeitada')
+    expect(b.visibilidade).toBe('privada')
+    expect(legacy.saldoIP).toBe(27)
+    legacy.avancarDias(14)
+    expect(c.estado).toBe('nao_validada')
+    expect(c.ip).toBe(10)
+  })
+
+  it('limite de 10 validações por dia', () => {
+    const legacy = preparar()
+    for (let id = 1; id <= 10; id++) legacy.validarProvaComunidade(id, 'sim')
+    expect(() => legacy.validarProvaComunidade(11, 'sim')).toThrow()
+  })
+
+  it('sorteio: respeita as preferências, custa IP e tem limite diário', () => {
+    const legacy = preparar()
+    legacy.preferencias = ['casa']
+    legacy.saldoIP = 20
+    for (let i = 0; i < 3; i++) {
+      legacy.sortearAtividade()
+      const atividade = atividades.find((a) => a.id === legacy.sorteioAtual.atividadeId)
+      expect(atividade.casa).toBe(true)
+      legacy.rejeitarSorteio()
+    }
+    expect(legacy.saldoIP).toBe(11)
+    expect(legacy.podeGastar('sorteio')).toBe(false)
+    expect(() => legacy.sortearAtividade()).toThrow()
+  })
+
+  it('"Não é para mim" tira a atividade dos sorteios', () => {
+    const legacy = preparar()
+    legacy.saldoIP = 3
+    legacy.sortearAtividade()
+    const id = legacy.sorteioAtual.atividadeId
+    legacy.marcarNaoEParaMim(id)
+    expect(legacy.sorteioAtual).toBe(null)
+    expect(legacy.atividadesElegiveis.find((a) => a.id === id)).toBe(undefined)
+  })
+
+  it('padrão do legado: limites de 35% e 65% contam como equilibrado', () => {
+    const legacy = preparar()
+    legacy.historicoEscolhas = { continuar: 5, explorar: 4 }
+    expect(legacy.padraoLegado).toBe(null)
+    legacy.historicoEscolhas = { continuar: 7, explorar: 3 }
+    expect(legacy.padraoLegado).toBe('especialista')
+    legacy.historicoEscolhas = { continuar: 13, explorar: 7 }
+    expect(legacy.padraoLegado).toBe('equilibrado')
+    legacy.historicoEscolhas = { continuar: 7, explorar: 13 }
+    expect(legacy.padraoLegado).toBe('equilibrado')
+    legacy.historicoEscolhas = { continuar: 3, explorar: 7 }
+    expect(legacy.padraoLegado).toBe('explorador')
+  })
+
+  it('cartas: mensal no dia 1, dezembro a 1 de janeiro e final a 31/12/2030', () => {
+    const legacy = preparar()
+    fazerAtividade(legacy, 12, 'privada', '')
+    legacy.irParaData('2027-01-01')
+    const dezembro = legacy.cartasRecebidas[legacy.cartasRecebidas.length - 1]
+    expect(dezembro.tipo).toBe('dezembro')
+    // Menos de três meses de histórico: sai sem legado
+    expect(dezembro.legado).toBe(null)
+
+    legacy.historicoEscolhas = { continuar: 2, explorar: 8 }
+    legacy.irParaData('2027-02-01')
+    const fevereiro = legacy.cartasRecebidas[legacy.cartasRecebidas.length - 1]
+    expect(fevereiro.tipo).toBe('mensal')
+    expect(fevereiro.titulo).toBe('Carta de janeiro de 2027')
+
+    legacy.irParaData('2028-01-01')
+    expect(legacy.legados[1]).toEqual({ ano: 2027, legado: 'explorador' })
+
+    legacy.irParaData('2030-12-31')
+    const ultima = legacy.cartasRecebidas[legacy.cartasRecebidas.length - 1]
+    expect(ultima.tipo).toBe('final')
+    legacy.avancarDias(1)
+    expect(legacy.cartasRecebidas[legacy.cartasRecebidas.length - 1].tipo).toBe('final')
+  })
+
+  it('evento com código acende o ODS e dá IP', () => {
+    const legacy = preparar()
+    const evento = legacy.participarEvento(' mar2026 ')
+    expect(evento.odsId).toBe(14)
+    expect(legacy.estadoODS[14]).toBe('a_brilhar')
+    expect(legacy.saldoIP).toBe(15)
+    expect(() => legacy.participarEvento('MAR2026')).toThrow()
+    expect(() => legacy.participarEvento('XPTO')).toThrow()
+  })
+
+  it('inscrição em eventos', () => {
+    const legacy = preparar()
+    legacy.inscreverEvento(3)
+    legacy.inscreverEvento(3)
+    expect(legacy.eventosInscritos).toEqual([3])
+    legacy.cancelarInscricao(3)
+    expect(legacy.eventosInscritos).toEqual([])
+  })
+
+  it('trocar a sugestão gasta IP', () => {
+    const legacy = preparar()
+    expect(() => legacy.trocarSugestao()).toThrow()
+    legacy.saldoIP = 3
+    legacy.trocarSugestao()
+    expect(legacy.saldoIP).toBe(0)
+    expect(legacy.usosHoje.trocas).toBe(1)
+  })
+
+  it('OdsIcone mostra o estado como classe', () => {
+    const wrapper = mount(OdsIcone, { props: { odsId: 7, estado: 'reacendido' } })
+    expect(wrapper.attributes('alt')).toBe('ODS 7')
+    expect(wrapper.classes()).toContain('reacendido')
+    expect(wrapper.attributes('src')).toContain('ods-07.svg')
+  })
+})

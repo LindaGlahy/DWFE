@@ -1,0 +1,172 @@
+[
+  {
+    "id": 1,
+    "nome": "Erradicar a pobreza",
+    "pilar": "pessoas",
+    "cor": "#e5243b",
+    "titulo": "Mão Estendida",
+    "frase": "Em 2030 já ninguém na tua rua passa o inverno sem casaco. Começou com pessoas como tu, que davam o que já não usavam em vez de o guardar.",
+    "falta": "Ainda há famílias que contam cada moeda no fim do mês.",
+    "pedido": "Há quem precise de pouco para ter um dia melhor. Ajudas-me?"
+  },
+  {
+    "id": 2,
+    "nome": "Erradicar a fome",
+    "pilar": "pessoas",
+    "cor": "#dda63a",
+    "titulo": "Mesa Partilhada",
+    "frase": "Em 2030 as cantinas já não deitam comida fora. Começou com pessoas como tu, que levavam o que sobrava a quem precisava.",
+    "falta": "Ainda há pratos vazios ao lado de caixotes cheios de comida.",
+    "pedido": "Sobra comida em muitas casas e falta noutras. Damos uma ajuda?"
+  },
+  {
+    "id": 3,
+    "nome": "Saúde de qualidade",
+    "pilar": "pessoas",
+    "cor": "#4c9f38",
+    "titulo": "Passo Saudável",
+    "frase": "Em 2030 as pessoas caminham mais e esperam menos nas urgências. Começou com pessoas como tu, que trocaram o carro pelos próprios pés.",
+    "falta": "Ainda há quem adie cuidar de si por falta de tempo.",
+    "pedido": "Cuidar de ti também conta. Fazemos algo hoje?"
+  },
+  {
+    "id": 4,
+    "nome": "Educação de qualidade",
+    "pilar": "pessoas",
+    "cor": "#c5192d",
+    "titulo": "Voz que Ensina",
+    "frase": "Em 2030 a biblioteca do bairro está sempre cheia. Começou com pessoas como tu, que ensinavam o que sabiam a quem queria aprender.",
+    "falta": "Ainda há crianças sem ajuda para fazer os trabalhos de casa.",
+    "pedido": "Sabes algo que alguém gostava de aprender. Partilhas?"
+  },
+  {
+    "id": 5,
+    "nome": "Igualdade de género",
+    "pilar": "pessoas",
+    "cor": "#ff3a21",
+    "titulo": "Ponte de Iguais",
+    "frase": "Em 2030 as tarefas de casa já não têm dono. Começou com pessoas como tu, que dividiam o trabalho de forma justa.",
+    "falta": "Ainda há quem faça sozinho o trabalho de todos.",
+    "pedido": "A igualdade começa em casa. Damos um passo?"
+  },
+  {
+    "id": 6,
+    "nome": "Água potável e saneamento",
+    "pilar": "planeta",
+    "cor": "#26bde2",
+    "titulo": "Guarda da Água",
+    "frase": "Em 2030 os rios voltaram a ser lugares onde as famílias passeiam. Começou com pessoas como tu, que fechavam a torneira sem pensar duas vezes.",
+    "falta": "Ainda há rios que correm mais devagar e mais sujos.",
+    "pedido": "Cada gota conta. Poupamos um pouco de água hoje?"
+  },
+  {
+    "id": 7,
+    "nome": "Energias renováveis e acessíveis",
+    "pilar": "prosperidade",
+    "cor": "#fcc30b",
+    "titulo": "Luz Limpa",
+    "frase": "Em 2030 os telhados da cidade brilham com painéis solares. Começou com pessoas como tu, que desligavam o que não estavam a usar.",
+    "falta": "Ainda há luzes acesas em salas onde não está ninguém.",
+    "pedido": "Há energia a ser gasta sem razão. Desligamos juntos?"
+  },
+  {
+    "id": 8,
+    "nome": "Trabalho digno e crescimento económico",
+    "pilar": "prosperidade",
+    "cor": "#a21942",
+    "titulo": "Mão do Comércio Justo",
+    "frase": "Em 2030 as lojas do bairro continuam abertas. Começou com pessoas como tu, que compravam a quem produzia perto de casa.",
+    "falta": "Ainda há lojas do bairro a fechar as portas.",
+    "pedido": "O comércio local precisa de ti. Compramos perto?"
+  },
+  {
+    "id": 9,
+    "nome": "Indústria, inovação e infraestruturas",
+    "pilar": "prosperidade",
+    "cor": "#fd6925",
+    "titulo": "Engenho Reparador",
+    "frase": "Em 2030 há oficinas de reparação em cada freguesia. Começou com pessoas como tu, que arranjavam as coisas em vez de as deitar fora.",
+    "falta": "Ainda se deitam fora objetos que só precisavam de um parafuso.",
+    "pedido": "Há coisas que ainda têm conserto. Tentamos?"
+  },
+  {
+    "id": 10,
+    "nome": "Reduzir as desigualdades",
+    "pilar": "prosperidade",
+    "cor": "#dd1367",
+    "titulo": "Laço Comum",
+    "frase": "Em 2030 os vizinhos deixaram de estar sozinhos. Começou com pessoas como tu, que paravam para perguntar se estava tudo bem.",
+    "falta": "Ainda há vizinhos que passam a semana sem falar com ninguém.",
+    "pedido": "Há quem fique para trás. Estendemos a mão?"
+  },
+  {
+    "id": 11,
+    "nome": "Cidades e comunidades sustentáveis",
+    "pilar": "prosperidade",
+    "cor": "#fd9d24",
+    "titulo": "Raiz do Bairro",
+    "frase": "Em 2030 as ruas têm mais sombra e menos trânsito. Começou com pessoas como tu, que deixavam o carro em casa.",
+    "falta": "Ainda há ruas onde o trânsito não deixa ouvir os pássaros.",
+    "pedido": "A cidade também é tua. Fazemos algo por ela?"
+  },
+  {
+    "id": 12,
+    "nome": "Produção e consumo sustentáveis",
+    "pilar": "planeta",
+    "cor": "#bf8b2e",
+    "titulo": "Guarda do Consumo",
+    "frase": "Em 2030 já ninguém estranha levar o próprio frasco à mercearia. Começou com pessoas como tu, que deixaram de comprar o que não precisavam.",
+    "falta": "Ainda há armários cheios de coisas que ninguém usa.",
+    "pedido": "Comprar menos também é escolher. Pensamos nisso hoje?"
+  },
+  {
+    "id": 13,
+    "nome": "Ação climática",
+    "pilar": "planeta",
+    "cor": "#3f7e44",
+    "titulo": "Sentinela do Clima",
+    "frase": "Em 2030 os verões continuam quentes, mas já há árvores em cada praça. Começou com pessoas como tu, que escolhiam o caminho com menos fumo.",
+    "falta": "Ainda há verões que parecem não acabar.",
+    "pedido": "O clima muda com pequenos gestos. Começamos?"
+  },
+  {
+    "id": 14,
+    "nome": "Proteger a vida marinha",
+    "pilar": "planeta",
+    "cor": "#0a97d9",
+    "titulo": "Sentinela do Mar",
+    "frase": "Em 2030 voltei a ver peixes junto ao paredão. Começou com pessoas como tu, que apanhavam o plástico da areia antes de o mar o levar.",
+    "falta": "Ainda há plástico que o mar devolve à areia.",
+    "pedido": "O mar sente a tua falta. Damos-lhe uma ajuda?"
+  },
+  {
+    "id": 15,
+    "nome": "Proteger a vida terrestre",
+    "pilar": "planeta",
+    "cor": "#56c02b",
+    "titulo": "Raiz da Terra",
+    "frase": "Em 2030 as abelhas voltaram aos jardins da cidade. Começou com pessoas como tu, que plantavam flores em vez de cimento.",
+    "falta": "Ainda há jardins onde não pousa uma abelha.",
+    "pedido": "A terra precisa de raízes novas. Plantamos algo?"
+  },
+  {
+    "id": 16,
+    "nome": "Paz, justiça e instituições eficazes",
+    "pilar": "paz",
+    "cor": "#00689d",
+    "titulo": "Voz da Assembleia",
+    "frase": "Em 2030 as reuniões da junta enchem-se de gente nova. Começou com pessoas como tu, que se informavam e davam a sua opinião.",
+    "falta": "Ainda há decisões tomadas sem ouvir quem lá vive.",
+    "pedido": "A tua voz conta. Participamos?"
+  },
+  {
+    "id": 17,
+    "nome": "Parcerias para a implementação dos objetivos",
+    "pilar": "parcerias",
+    "cor": "#19486a",
+    "titulo": "Elo das Parcerias",
+    "frase": "Em 2030 escolas, juntas e associações trabalham lado a lado. Começou com pessoas como tu, que convidavam outros para agir.",
+    "falta": "Ainda há projetos que ficam a meio por falta de mãos.",
+    "pedido": "Juntos vamos mais longe. Convidamos alguém?"
+  }
+]

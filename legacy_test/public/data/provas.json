@@ -1,0 +1,14 @@
+[
+  { "id": 1, "autor": "Marta", "titulo": "Apanhar plástico na praia", "odsId": 14, "visibilidade": "publica", "data": "2026-12-12" },
+  { "id": 2, "autor": "Rui", "titulo": "Levar o próprio frasco à mercearia", "odsId": 12, "visibilidade": "amigos", "data": "2026-12-12" },
+  { "id": 3, "autor": "Sofia", "titulo": "Plantar uma planta em casa", "odsId": 15, "visibilidade": "publica", "data": "2026-12-13" },
+  { "id": 4, "autor": "Tiago", "titulo": "Ir de bicicleta para um destino próximo", "odsId": 11, "visibilidade": "publica", "data": "2026-12-13" },
+  { "id": 5, "autor": "Beatriz", "titulo": "Doar livros à biblioteca", "odsId": 4, "visibilidade": "amigos", "data": "2026-12-13" },
+  { "id": 6, "autor": "Joana", "titulo": "Cozinhar com as sobras", "odsId": 2, "visibilidade": "publica", "data": "2026-12-14" },
+  { "id": 7, "autor": "Pedro", "titulo": "Reparar um objeto em vez de o deitar fora", "odsId": 9, "visibilidade": "publica", "data": "2026-12-14" },
+  { "id": 8, "autor": "Carla", "titulo": "Doar roupa que já não usas", "odsId": 1, "visibilidade": "amigos", "data": "2026-12-14" },
+  { "id": 9, "autor": "André", "titulo": "Tomar um duche de 5 minutos", "odsId": 6, "visibilidade": "publica", "data": "2026-12-14" },
+  { "id": 10, "autor": "Inês", "titulo": "Fazer uma refeição sem carne", "odsId": 13, "visibilidade": "publica", "data": "2026-12-14" },
+  { "id": 11, "autor": "Hugo", "titulo": "Ligar a um vizinho mais velho", "odsId": 10, "visibilidade": "amigos", "data": "2026-12-14" },
+  { "id": 12, "autor": "Lara", "titulo": "Desligar aparelhos em standby", "odsId": 7, "visibilidade": "publica", "data": "2026-12-14" }
+]

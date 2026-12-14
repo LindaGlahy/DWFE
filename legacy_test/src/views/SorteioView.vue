@@ -1,0 +1,132 @@
+<template>
+  <!-- O ecrã recebe o foco para se poder sortear com a barra de espaços -->
+  <section
+    ref="ecra"
+    class="sorteio"
+    tabindex="0"
+    :style="{ background: corFundo, color: corTexto }"
+    @keyup.space.self="sortear"
+  >
+    <template v-if="legacy.sorteioAtual === null">
+      <h1>Sortear uma atividade</h1>
+      <p>Por {{ custos.sorteio }} IP, menos do que custa escolher uma tarefa, recebes uma atividade ao acaso que cabe no teu tempo e nas tuas preferências.</p>
+      <p class="secundario-texto">Tens {{ legacy.saldoIP }} IP · Sorteios hoje: {{ legacy.usosHoje.sorteios }} de {{ limites.sorteios }}</p>
+      <button :disabled="!legacy.podeGastar('sorteio')" @click="sortear">Sortear ({{ custos.sorteio }} IP)</button>
+      <p class="secundario-texto">ou carrega na barra de espaços</p>
+    </template>
+
+    <template v-else>
+      <OdsIcone :odsId="legacy.sorteioAtual.odsId" :tamanho="96" class="icone" />
+      <p>ODS {{ ods.id }} · {{ ods.nome }}</p>
+      <h1>{{ atividade.titulo }}</h1>
+      <p>{{ atividade.descricao }}</p>
+      <p>{{ atividade.minutos }} min</p>
+      <div class="botoes centrados">
+        <button class="branco" @click="guardar">Guardar</button>
+        <button class="branco" @click="rejeitar">Rejeitar (perdes os IP)</button>
+        <button class="branco" @click="naoEParaMim">Não é para mim</button>
+      </div>
+    </template>
+
+  </section>
+</template>
+
+<script>
+import OdsIcone from '../components/OdsIcone.vue'
+import { useCatalogoStore } from '../stores/catalogo'
+import { useLegacyStore, CUSTOS, LIMITES } from '../stores/legacy'
+import { useNotificacoesStore } from '../stores/notificacoes'
+
+export default {
+  components: { OdsIcone },
+  data() {
+    return {
+      catalogo: useCatalogoStore(),
+      legacy: useLegacyStore(),
+      notificacoes: useNotificacoesStore(),
+      custos: CUSTOS,
+      limites: LIMITES,
+    }
+  },
+  computed: {
+    ods() {
+      return this.catalogo.procurarODS(this.legacy.sorteioAtual.odsId)
+    },
+    atividade() {
+      return this.catalogo.procurarAtividade(this.legacy.sorteioAtual.atividadeId)
+    },
+    // A cor do ODS sorteado cobre o ecrã
+    corFundo() {
+      if (this.legacy.sorteioAtual === null) return 'var(--superficie)'
+      return this.ods.cor
+    },
+    corTexto() {
+      if (this.legacy.sorteioAtual === null) return 'var(--texto)'
+      return '#ffffff'
+    },
+  },
+  mounted() {
+    this.$refs.ecra.focus()
+  },
+  methods: {
+    sortear() {
+      try {
+        this.legacy.sortearAtividade()
+      } catch (erro) {
+        this.notificacoes.erro(erro.message)
+      }
+      this.$refs.ecra.focus()
+    },
+    guardar() {
+      this.legacy.guardarSorteio()
+      this.notificacoes.sucesso('Guardada na tua lista de atividades.')
+      this.$refs.ecra.focus()
+    },
+    rejeitar() {
+      this.legacy.rejeitarSorteio()
+      this.notificacoes.sucesso('Sorteio rejeitado. Os IP gastos não são devolvidos.')
+      this.$router.push({ name: 'atividades' })
+    },
+    naoEParaMim() {
+      this.legacy.marcarNaoEParaMim(this.legacy.sorteioAtual.atividadeId)
+      this.notificacoes.sucesso('Essa atividade não volta a aparecer nas sugestões e nos sorteios.')
+      this.$refs.ecra.focus()
+    },
+  },
+}
+</script>
+
+<style scoped>
+.sorteio {
+  min-height: 70vh;
+  border-radius: 16px;
+  padding: 32px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.4s;
+}
+
+.sorteio:focus {
+  outline: none;
+}
+
+.icone {
+  border: 3px solid #ffffff;
+}
+
+.centrados {
+  justify-content: center;
+}
+
+button.branco {
+  background: #ffffff;
+  color: var(--texto);
+}
+
+button.branco:hover {
+  background: var(--subtil);
+}
+</style>
