@@ -140,3 +140,30 @@ Confirmo a lista e a proposta: mantém o for e o for...in. Se a branch chore/cla
 - sorteio: campo `textoClaro` em cada ODS de `ods.json`, escolhido pelo contraste (os 17 ODS passam os 4,5:1), e a variável `--branco`.
 
 Acrescentou 5 testes, entre eles um que percorre as 2048 combinações de respostas: 21/21 passam e o build funciona. O critic correu três vezes e não deu bloqueantes. Os graves e os menores foram corrigidos ou justificados (ver o WORKLOG). Fez o commit na branch, sem push.
+
+### 2026-12-14
+
+```text
+git diff main..fix/onboarding-e-sorteio -- src/stores
+```
+
+**O que o Claude fez:** correu o comando e mostrou o diff da store (`src/stores/legacy.js`). Não alterou código.
+
+### 2026-12-14
+
+```text
+Tinha pedido para me explicares antes de mexer nas stores e esperares pela minha autorização. Desta vez aceito as alterações, porque fazem sentido, mas:
+1. Acrescenta ao CLAUDE.md a regra: alterações às stores do Pinia só depois de explicar e de eu autorizar.
+2. Confirma que há testes para o cabeNoTempo, o sugestoesIniciais e o eElegivel, incluindo um caso em que as preferências deixam menos de 3 atividades. Se faltarem, acrescenta-os nesta branch.
+3. Corre os testes e o critic.
+Depois faz commit do PROMPTS.md, push da fix/onboarding-e-sorteio e junta-a à main.
+```
+
+**O que o Claude fez:** acrescentou a regra de trabalho 4 ao CLAUDE.md: as stores só se alteram depois de explicar e de a utilizadora autorizar, e a explicação fica no WORKLOG. Pôs a mesma verificação no critic.md. Confirmou que o `cabeNoTempo` e o `eElegivel` só tinham testes indiretos e acrescentou testes diretos:
+- os limites de tempo;
+- cada preferência sozinha;
+- o "não é para mim";
+- o caso em que as preferências deixam menos de 3 atividades, sem áreas escolhidas;
+- a ordem dos passos e das ordenações do `sugestoesIniciais`.
+
+A store não mudou. Os testes deram 26/26 e o build funcionou. O critic correu duas vezes, sem bloqueantes nem graves; os menores foram corrigidos ou justificados no WORKLOG. Ficou uma pergunta para a utilizadora: a regra 4 deve abranger o `regras.js`? Depois deste registo seguem-se o commit, o push da branch e a junção à `main`.

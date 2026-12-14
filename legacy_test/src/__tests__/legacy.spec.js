@@ -5,7 +5,7 @@ import { setActivePinia, createPinia } from 'pinia'
 import { mount } from '@vue/test-utils'
 import { useCatalogoStore } from '../stores/catalogo'
 import { useLegacyStore } from '../stores/legacy'
-import { ATIVIDADES_INICIAIS, MAX_SUGESTOES_INICIAIS, calcularIP, pilarDoODS } from '../utils/regras'
+import { ATIVIDADES_INICIAIS, MAX_SUGESTOES_INICIAIS, MINUTOS_POR_TEMPO, calcularIP, pilarDoODS } from '../utils/regras'
 import OdsIcone from '../components/OdsIcone.vue'
 import ods from '../../public/data/ods.json'
 import atividades from '../../public/data/atividades.json'
@@ -124,13 +124,14 @@ describe('Legacy', () => {
     }
   })
 
-  it('onboarding: sem atividades elegíveis que cheguem, junta as que só cabem no tempo', () => {
+  it('onboarding: sem atividades elegíveis que cheguem, junta as que só cabem no tempo (as mais curtas primeiro)', () => {
     carregarCatalogo()
     const catalogo = useCatalogoStore()
-    // Catálogo pequeno: só 2 atividades feitas em casa
+    // Catálogo pequeno: só 2 atividades feitas em casa; a 5 vem antes da 3 mas é mais longa
     catalogo.atividades = [
-      { id: 1, odsId: 16, minutos: 30, casa: true },
       { id: 2, odsId: 16, minutos: 40, casa: true },
+      { id: 1, odsId: 16, minutos: 30, casa: true },
+      { id: 5, odsId: 1, minutos: 55, casa: false },
       { id: 3, odsId: 1, minutos: 50, casa: false },
       { id: 4, odsId: 1, minutos: 120, casa: false },
     ]
@@ -139,6 +140,93 @@ describe('Legacy', () => {
     legacy.definirPreferencias(['casa'])
     const ids = legacy.sugestoesIniciais(['paz']).map((atividade) => atividade.id)
     expect(ids).toEqual([1, 2, 3])
+  })
+
+  it('onboarding: as outras áreas que respeitam as preferências vêm antes das que só cabem no tempo', () => {
+    carregarCatalogo()
+    const catalogo = useCatalogoStore()
+    catalogo.atividades = [
+      { id: 1, odsId: 16, minutos: 30, casa: true },
+      { id: 2, odsId: 1, minutos: 50, casa: true },
+      { id: 3, odsId: 1, minutos: 10, casa: false },
+    ]
+    const legacy = useLegacyStore()
+    legacy.definirTempoDisponivel('ate1h')
+    legacy.definirPreferencias(['casa'])
+    // A 2 (outra área, feita em casa) entra antes da 3, apesar de a 3 ser mais curta
+    const ids = legacy.sugestoesIniciais(['paz']).map((atividade) => atividade.id)
+    expect(ids).toEqual([1, 2, 3])
+  })
+
+  it('onboarding: sem áreas, preferências que deixam menos de 3 atividades são completadas', () => {
+    carregarCatalogo()
+    const catalogo = useCatalogoStore()
+    // Catálogo pequeno: só 2 atividades sem custos, fora de ordem de duração
+    catalogo.atividades = [
+      { id: 2, odsId: 14, minutos: 90, custo: false },
+      { id: 4, odsId: 9, minutos: 45, custo: true },
+      { id: 1, odsId: 3, minutos: 20, custo: false },
+      { id: 3, odsId: 7, minutos: 30, custo: true },
+    ]
+    const legacy = useLegacyStore()
+    legacy.definirTempoDisponivel('mais3h')
+    legacy.definirPreferencias(['sem_custos'])
+    expect(legacy.atividadesElegiveis.length).toBe(2)
+    const ids = legacy.sugestoesIniciais([]).map((atividade) => atividade.id)
+    // Primeiro as 2 que respeitam as preferências (a mais curta primeiro), depois a mais curta das outras
+    expect(ids).toEqual([1, 2, 3])
+  })
+
+  it('cabeNoTempo: limites de cada escalão de tempo', () => {
+    // Valores da tabela "Valores do jogo" (tempo disponível: 60 e 180 minutos)
+    expect(MINUTOS_POR_TEMPO).toEqual({ ate1h: 60, '1a3h': 180 })
+    carregarCatalogo()
+    const legacy = useLegacyStore()
+    legacy.definirTempoDisponivel('ate1h')
+    expect(legacy.cabeNoTempo({ minutos: 60 })).toBe(true)
+    expect(legacy.cabeNoTempo({ minutos: 61 })).toBe(false)
+    legacy.definirTempoDisponivel('1a3h')
+    expect(legacy.cabeNoTempo({ minutos: 180 })).toBe(true)
+    expect(legacy.cabeNoTempo({ minutos: 181 })).toBe(false)
+    // Mais de 3 horas ou sem resposta: cabe tudo
+    legacy.definirTempoDisponivel('mais3h')
+    expect(legacy.cabeNoTempo({ minutos: 600 })).toBe(true)
+    legacy.definirTempoDisponivel('')
+    expect(legacy.cabeNoTempo({ minutos: 600 })).toBe(true)
+  })
+
+  it('eElegivel: cada preferência exclui só o seu atributo', () => {
+    carregarCatalogo()
+    const legacy = useLegacyStore()
+    legacy.definirTempoDisponivel('ate1h')
+    // Sem preferências, até a atividade "pior" é aceite
+    legacy.definirPreferencias([])
+    expect(legacy.eElegivel({ id: 900, minutos: 30, casa: false, deslocacao: true, custo: true, esforco: true })).toBe(true)
+    // Cada atividade falha uma só preferência
+    const casos = [
+      { preferencia: 'casa', atividade: { id: 901, minutos: 30, casa: false, deslocacao: false, custo: false, esforco: false } },
+      { preferencia: 'sem_deslocacoes', atividade: { id: 902, minutos: 30, casa: true, deslocacao: true, custo: false, esforco: false } },
+      { preferencia: 'sem_custos', atividade: { id: 903, minutos: 30, casa: true, deslocacao: false, custo: true, esforco: false } },
+      { preferencia: 'sem_esforco', atividade: { id: 904, minutos: 30, casa: true, deslocacao: false, custo: false, esforco: true } },
+    ]
+    for (const caso of casos) {
+      legacy.definirPreferencias([caso.preferencia])
+      for (const outro of casos) {
+        // Só a atividade que falha esta preferência é excluída
+        expect(legacy.eElegivel(outro.atividade)).toBe(outro !== caso)
+      }
+    }
+  })
+
+  it('eElegivel: o tempo e o "não é para mim" excluem a atividade', () => {
+    carregarCatalogo()
+    const legacy = useLegacyStore()
+    const simples = { id: 910, minutos: 30, casa: true, deslocacao: false, custo: false, esforco: false }
+    legacy.definirTempoDisponivel('ate1h')
+    expect(legacy.eElegivel(simples)).toBe(true)
+    expect(legacy.eElegivel({ id: 911, minutos: 90, casa: true, deslocacao: false, custo: false, esforco: false })).toBe(false)
+    legacy.marcarNaoEParaMim(910)
+    expect(legacy.eElegivel(simples)).toBe(false)
   })
 
   it('cada ODS indica se o texto sobre a sua cor é claro ou escuro', () => {
