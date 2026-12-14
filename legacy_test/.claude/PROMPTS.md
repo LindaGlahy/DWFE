@@ -1,0 +1,106 @@
+# PROMPTS.md: registo das prompts
+
+Prompts da Linda ao Claude (Claude Code) no projeto `legacy_test`, da mais antiga para a mais recente. Serve para a declaração do uso de IA pedida no enunciado (ferramenta, para que serviu e como foi usado o resultado).
+
+O registo antigo do Manuel (projeto `legacy-web`) está em `original-manuel/PROMPTS.md`, só para consulta.
+
+## Registo literal (a partir de 2026-12-14)
+
+A partir desta data, cada prompt fica registada com o texto exatamente como foi escrito.
+
+### 2026-12-14
+
+```text
+adicionei a pasta .claude a este projeto e deve para trabalhar assim:
+- atualizar sempre o HANDOFF.md;
+- correr o agente critic depois de cada alteração;
+- ir registando as minhas prompts no PROMPTS.md.
+
+Antes de alterares qualquer ficheiro:
+1. Lê o .claude/CLAUDE.md, o .claude/HANDOFF.md, o .claude/CONTEXT.md e o .claude/WORKLOG.md.
+2. Explica-me, em poucas linhas, as regras deste projeto, em que ponto está o trabalho e qual é a próxima tarefa.
+3. Confirma que vais seguir sempre estas três regras. Se alguma delas não estiver escrita no CLAUDE.md, acrescenta-a lá.
+
+A partir de agora, em todas as tarefas:
+- regista cada prompt minha no .claude/PROMPTS.md, com a data e o texto exatamente como eu escrevi, começando por esta;
+- depois de cada alteração ao código, corre o critic e corrige o que ele apontar;
+- no fim de cada tarefa, atualiza o .claude/HANDOFF.md e o .claude/WORKLOG.md.
+
+Escreve sempre em português de Portugal.
+```
+
+**O que o Claude fez:** leu os documentos da pasta `.claude`, resumiu as regras e o ponto da situação, e acrescentou ao CLAUDE.md as três regras de trabalho e a regra do pt-PT. Avisou que os documentos descrevem o `legacy-web` e não o `legacy_test`. Não alterou código.
+
+### 2026-12-14
+
+```text
+1. Sim, podes reescrever o CLAUDE.md, o CONTEXT.md e o HANDOFF.md para o legacy_test, mantendo as três regras, o GDD como fonte de verdade e as regras do Git. Antes de reescreveres, guarda os originais do Manuel em .claude/original-manuel/, sem os alterar. Mostra-me o novo CLAUDE.md antes de avançar para outra tarefa.
+
+2. Sim, acrescenta a .claude/ ao .gitignore da pasta DWFE, mas deixa de fora a .claude/settings.json, para continuar no Git. Cria também esse ficheiro com { "attribution": false }, se ainda não existir.
+```
+
+**O que o Claude fez:** guardou os originais do Manuel em `.claude/original-manuel/`, reescreveu o CLAUDE.md, o CONTEXT.md e o HANDOFF.md para o `legacy_test`, acrescentou a `.claude/` ao `.gitignore` do DWFE (exceto o `settings.json`) e criou o `.claude/settings.json`.
+
+### 2026-12-14
+
+```text
+1. Segue as regras do Git: branches de funcionalidade e conventional commits daqui para a frente. Os commits antigos ficam como estão.
+2. Sim, muda para a forma que funciona em todas as versões, mas com o sessionUrl também: { "attribution": { "commit": "", "pr": "", "sessionUrl": false } }
+3. Sim, adapta o critic ao legacy_test. Guarda o original em .claude/original-manuel/ antes de alterar.
+4. Deixa o router como questão em aberto no HANDOFF. Decido com o grupo.
+```
+
+**O que o Claude fez:** acrescentou ao CLAUDE.md a decisão sobre o Git, mudou o `settings.json` para a forma com objeto (incluindo `sessionUrl: false`), guardou o critic original em `original-manuel/critic.md` e adaptou o critic ao `legacy_test`. O router ficou como questão em aberto no HANDOFF, para decidir com o grupo.
+
+### 2026-12-14
+
+```text
+Corre o critic sobre o código atual, sem alterar nada, e mostra-me o que ele aponta. Quero ver se as regras estão bem calibradas.
+```
+
+**O que o Claude fez:** correu o critic (só leitura) sobre todo o código do `legacy_test`. O critic apontou 44 objeções: 3 bloqueantes, 17 graves e 24 menores. As bloqueantes foram: o onboarding fica sem saída com Paz ou Parcerias e "Feitas em casa", porque só há 2 atividades; o texto branco sobre a cor do ODS no sorteio; e o `outline: none` no sorteio e no painel do ODS. Também listou as regras mal calibradas: "corrigir tudo" nunca acaba; o GDD não é legível pelo critic; o "código de iniciante" não tem lista do que é permitido; as cores e medidas, os comentários e os ficheiros de configuração gerados; e o Bash só com git e grep. O Claude confirmou no código os 3 bloqueantes e o `> 7` / `> 30`, e mostrou tudo à utilizadora. Não alterou código.
+
+### 2026-12-14
+
+```text
+Atualiza a entrada desta prompt no PROMPTS.md com o resultado real do critic. Daqui para a frente, só regista o que fizeste depois de a tarefa terminar.
+```
+
+**O que o Claude fez:** trocou o texto antecipado da entrada anterior por "por preencher" e, quando o critic terminou, escreveu lá o resultado real. Acrescentou ao CLAUDE.md (regra 1) que a linha "O que o Claude fez" só se escreve depois de a tarefa terminar.
+
+### 2026-12-14
+
+```text
+Aplica os seis ajustes. No ajuste 6, confirma com git status e git check-ignore -v que o PROMPTS.md e o settings.json ficam mesmo seguidos pelo Git; se a pasta .claude/ estiver ignorada inteira, muda o .gitignore para .claude/* com as exceções.
+
+Não corrijas os bloqueantes ainda: o critic avaliou o código com o CLAUDE.md antigo, por isso podem não ser erros reais. Atualiza o HANDOFF.md com o estado atual e diz-me quando eu puder abrir uma sessão nova.
+```
+
+**O que o Claude fez:** a tarefa foi interrompida pela queda da ligação e terminou na prompt seguinte. Ver a entrada seguinte.
+
+### 2026-12-14
+
+```text
+A ligação caiu a meio. Primeiro verifica o que já ficou feito: o registo desta prompt no PROMPTS.md (não a dupliques) e se algum dos seis ajustes já foi aplicado. Depois continua a partir daí com o pedido anterior: aplica os ajustes que faltam, confirma com git status e git check-ignore -v que o PROMPTS.md e o settings.json ficam seguidos pelo Git, não corrijas os bloqueantes ainda, atualiza o HANDOFF.md e diz-me quando posso abrir uma sessão nova.
+```
+
+**O que o Claude fez:** confirmou que a prompt anterior estava registada uma vez e que nenhum ajuste tinha sido aplicado. Extraiu o texto do GDD (PDFKit do macOS) e aplicou os seis ajustes:
+- regra 2: bloqueantes sempre, os restantes corrigem-se ou justificam-se;
+- tabela "Valores do jogo" no CONTEXT.md, com as secções do GDD e as "decisões nossas";
+- lista "Matéria permitida (M1–M5)";
+- ajustes às cores, aos ficheiros de configuração, à secção do template e ao contraste WCAG AA;
+- Bash do critic só para ler;
+- `!**/.claude/PROMPTS.md` no `.gitignore`.
+
+Verificou com `git check-ignore -v`, `git status -uall` e `git add --dry-run` que só o PROMPTS.md e o settings.json ficam visíveis para o Git (ainda sem commit). Não corrigiu os bloqueantes. Atualizou o HANDOFF e o WORKLOG. O GDD mostrou que o `> 7` / `> 30` está certo (GDD 7.2) e que o GDD 10.1 fala de contraste APCA, o que ficou como questão em aberto.
+
+### 2026-12-14
+
+```text
+Sessão nova. Lê o HANDOFF.md.
+
+1. O git status mostra que estou na main, com o .gitignore alterado e sem commit. Verifica se a branch chore/claude-settings existe e o que tem. Depois junta nela, num commit "chore: configuração do Claude", o .gitignore, a .claude/PROMPTS.md, a .claude/settings.json e o package-lock.json do legacy_test. Confirma com git status -uall .claude que nenhum outro ficheiro da .claude vai no commit. Não faças push ainda.
+2. Depois, corre o critic sobre o código todo, sem alterar nada, e mostra-me os bloqueantes. Diz-me se são os mesmos três da passagem anterior.
+```
+
+**O que o Claude fez:** por preencher (a tarefa ainda está a decorrer).
