@@ -2,6 +2,7 @@
 :root {
   --fundo: #fcfcfa;
   --superficie: #ffffff;
+  --branco: #ffffff; /* o branco fixo, sobre cores fortes; a superfície pode mudar */
   --subtil: #eaeff7;
   --texto: #0f182b;
   --texto-secundario: #4d586e;
@@ -54,7 +55,7 @@ button,
   border: none;
   border-radius: 999px;
   background: var(--marca);
-  color: #ffffff;
+  color: var(--branco);
   font: inherit;
   font-weight: 600;
   text-decoration: none;

@@ -21,6 +21,15 @@ export const MAX_BRILHAR = 5
 // Último dia da Agenda 2030 (dia da carta final)
 export const FIM_AGENDA = '2030-12-31'
 
+// Atividades a escolher no fim do onboarding (GDD 7.2, âmbito do protótipo; a app móvel tem 20)
+export const ATIVIDADES_INICIAIS = 3
+
+// Máximo de sugestões mostradas no passo 5 do onboarding (decisão nossa)
+export const MAX_SUGESTOES_INICIAIS = 12
+
+// Minutos máximos de uma atividade em cada escalão de tempo disponível (GDD 6.2 e 7.2; decisão nossa)
+export const MINUTOS_POR_TEMPO = { ate1h: 60, '1a3h': 180 }
+
 // IP ganhos ao registar uma ação, conforme a visibilidade e a fotografia
 export function calcularIP(visibilidade, temFoto) {
   if (visibilidade === 'publica') {

@@ -5,22 +5,43 @@ import { setActivePinia, createPinia } from 'pinia'
 import { mount } from '@vue/test-utils'
 import { useCatalogoStore } from '../stores/catalogo'
 import { useLegacyStore } from '../stores/legacy'
-import { calcularIP } from '../utils/regras'
+import { ATIVIDADES_INICIAIS, MAX_SUGESTOES_INICIAIS, calcularIP, pilarDoODS } from '../utils/regras'
 import OdsIcone from '../components/OdsIcone.vue'
 import ods from '../../public/data/ods.json'
 import atividades from '../../public/data/atividades.json'
 import eventos from '../../public/data/eventos.json'
 import provas from '../../public/data/provas.json'
 
-// Cria as stores com o catálogo e um onboarding feito a 14/12/2026
-function preparar() {
+// Põe na store do catálogo os dados de public/data
+function carregarCatalogo() {
   const catalogo = useCatalogoStore()
   catalogo.ods = ods
   catalogo.atividades = atividades
   catalogo.eventos = eventos
   catalogo.provasComunidade = provas
   catalogo.carregado = true
+}
 
+// Todas as combinações dos elementos de uma lista (ex.: [a, b] dá [], [a], [b] e [a, b])
+function combinacoes(lista) {
+  const resultado = [[]]
+  for (const elemento of lista) {
+    const novas = []
+    for (const combinacao of resultado) {
+      const copia = combinacao.slice()
+      copia.push(elemento)
+      novas.push(copia)
+    }
+    for (const nova of novas) {
+      resultado.push(nova)
+    }
+  }
+  return resultado
+}
+
+// Cria as stores com o catálogo e um onboarding feito a 14/12/2026
+function preparar() {
+  carregarCatalogo()
   const legacy = useLegacyStore()
   legacy.concluirOnboarding({ nome: 'Linda', tempo: '', areas: [], preferencias: [], atividades: [1, 4, 16] })
   legacy.hoje = '2026-12-14'
@@ -45,11 +66,85 @@ describe('Legacy', () => {
 
   it('onboarding: 3 atividades, carta de boas-vindas e sugestão do dia', () => {
     const legacy = preparar()
-    expect(legacy.atividadesPorFazer.length).toBe(3)
+    expect(legacy.atividadesPorFazer.length).toBe(ATIVIDADES_INICIAIS)
     expect(legacy.cartasRecebidas.length).toBe(1)
     expect(legacy.cartasRecebidas[0].tipo).toBe('boas_vindas')
     expect(legacy.sugestaoDiaria).not.toBe(null)
     expect(legacy.estadoODS[5]).toBe('por_descobrir')
+  })
+
+  it('onboarding: só sugere as áreas escolhidas quando há atividades que cheguem', () => {
+    carregarCatalogo()
+    const legacy = useLegacyStore()
+    const sugestoes = legacy.sugestoesIniciais(['pessoas'])
+    expect(sugestoes.length).toBeGreaterThan(ATIVIDADES_INICIAIS)
+    expect(sugestoes.length).toBeLessThanOrEqual(MAX_SUGESTOES_INICIAIS)
+    for (const atividade of sugestoes) {
+      expect(pilarDoODS(atividade.odsId)).toBe('pessoas')
+    }
+  })
+
+  it('onboarding: com poucas atividades, as sugestões são completadas até às atividades iniciais', () => {
+    // Combinações de respostas que deixavam só 2 atividades
+    const casos = [
+      { areas: ['paz'], tempo: '', preferencias: ['casa'] },
+      { areas: ['paz'], tempo: '', preferencias: ['sem_deslocacoes'] },
+      { areas: ['paz'], tempo: 'ate1h', preferencias: [] },
+      { areas: ['parcerias'], tempo: '', preferencias: ['sem_esforco'] },
+      { areas: ['parcerias'], tempo: '', preferencias: ['casa'] },
+      { areas: ['parcerias'], tempo: 'ate1h', preferencias: [] },
+      { areas: ['paz'], tempo: 'ate1h', preferencias: ['casa', 'sem_deslocacoes', 'sem_custos', 'sem_esforco'] },
+    ]
+    carregarCatalogo()
+    const legacy = useLegacyStore()
+    for (const caso of casos) {
+      legacy.definirTempoDisponivel(caso.tempo)
+      legacy.definirPreferencias(caso.preferencias)
+      const sugestoes = legacy.sugestoesIniciais(caso.areas)
+      expect(sugestoes.length).toBe(ATIVIDADES_INICIAIS)
+      // A primeira é da área escolhida e todas cabem no tempo
+      expect(pilarDoODS(sugestoes[0].odsId)).toBe(caso.areas[0])
+      for (const atividade of sugestoes) {
+        expect(legacy.cabeNoTempo(atividade)).toBe(true)
+      }
+    }
+  })
+
+  it('onboarding: nenhuma combinação de respostas deixa menos sugestões do que as atividades iniciais', () => {
+    carregarCatalogo()
+    const legacy = useLegacyStore()
+    for (const tempo of ['', 'ate1h', '1a3h', 'mais3h']) {
+      for (const preferencias of combinacoes(['casa', 'sem_deslocacoes', 'sem_custos', 'sem_esforco'])) {
+        for (const areas of combinacoes(['pessoas', 'planeta', 'prosperidade', 'paz', 'parcerias'])) {
+          legacy.definirTempoDisponivel(tempo)
+          legacy.definirPreferencias(preferencias)
+          expect(legacy.sugestoesIniciais(areas).length).toBeGreaterThanOrEqual(ATIVIDADES_INICIAIS)
+        }
+      }
+    }
+  })
+
+  it('onboarding: sem atividades elegíveis que cheguem, junta as que só cabem no tempo', () => {
+    carregarCatalogo()
+    const catalogo = useCatalogoStore()
+    // Catálogo pequeno: só 2 atividades feitas em casa
+    catalogo.atividades = [
+      { id: 1, odsId: 16, minutos: 30, casa: true },
+      { id: 2, odsId: 16, minutos: 40, casa: true },
+      { id: 3, odsId: 1, minutos: 50, casa: false },
+      { id: 4, odsId: 1, minutos: 120, casa: false },
+    ]
+    const legacy = useLegacyStore()
+    legacy.definirTempoDisponivel('ate1h')
+    legacy.definirPreferencias(['casa'])
+    const ids = legacy.sugestoesIniciais(['paz']).map((atividade) => atividade.id)
+    expect(ids).toEqual([1, 2, 3])
+  })
+
+  it('cada ODS indica se o texto sobre a sua cor é claro ou escuro', () => {
+    for (const objetivo of ods) {
+      expect([true, false]).toContain(objetivo.textoClaro)
+    }
   })
 
   it('IP conforme a visibilidade e a fotografia', () => {

@@ -118,4 +118,25 @@ Antes de corrigires os bloqueantes, ajusta o critic:
 Depois explica-me em palavras simples os 2 bloqueantes, e só então corrige-os numa branch de funcionalidade, com o critic e os testes no fim.
 ```
 
-**O que o Claude fez:** por preencher (a tarefa ainda está a decorrer).
+**O que o Claude fez:** passou o critic pelo commit do PROMPTS.md (0 bloqueantes) e passou o ficheiro todo para finais de linha LF. Fez o commit `86f0e70` "docs: completa o registo de prompts", o push da branch `chore/claude-settings` e juntou-a à `main` por fast-forward. Ajustou o critic:
+- escala de gravidade pelo efeito do problema (`critic.md`);
+- exceção para as cores que vêm dos dados (`CLAUDE.md` e `critic.md`);
+- proposta da lista "Matéria permitida" a partir do código das fichas, mostrada antes de guardar.
+
+O resto desta prompt (explicar e corrigir os bloqueantes) foi feito com a prompt seguinte; ver lá.
+
+### 2026-12-14
+
+```text
+Confirmo a lista e a proposta: mantém o for e o for...in. Se a branch chore/claude-settings ainda não foi junta à main, junta-a agora e faz push da main. Depois explica-me os 2 bloqueantes antes de os corrigires.
+```
+
+**Respostas da utilizadora às perguntas do Claude** (opções escolhidas):
+- Bloqueante 1, onboarding: "Completar com outras áreas (Recomendado)". A opção dizia: "Se faltarem atividades, junto as de outras áreas que cabem no tempo e nas preferências. Se mesmo assim faltarem, junto as que cabem só no tempo. Aparece uma frase curta a explicar. Continuam a ser 3, como diz o GDD."
+- Bloqueante 2, sorteio: "Cor do texto por ODS (Recomendado)".
+
+**O que o Claude fez:** guardou a lista "Matéria permitida" no CLAUDE.md e fez o push da `main` (`fb13c97..86f0e70`). Explicou os 2 bloqueantes e, depois das respostas, corrigiu-os na branch `fix/onboarding-e-sorteio`:
+- onboarding: `sugestoesIniciais(areas)` na store completa a lista até `ATIVIDADES_INICIAIS` (3), com as constantes novas `MAX_SUGESTOES_INICIAIS` e `MINUTOS_POR_TEMPO` em `regras.js`, e mostra uma frase quando a lista é completada;
+- sorteio: campo `textoClaro` em cada ODS de `ods.json`, escolhido pelo contraste (os 17 ODS passam os 4,5:1), e a variável `--branco`.
+
+Acrescentou 5 testes, entre eles um que percorre as 2048 combinações de respostas: 21/21 passam e o build funciona. O critic correu três vezes e não deu bloqueantes. Os graves e os menores foram corrigidos ou justificados (ver o WORKLOG). Fez o commit na branch, sem push.

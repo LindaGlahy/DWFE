@@ -44,16 +44,17 @@
       </label>
     </div>
 
-    <!-- Passo 5: três atividades iniciais -->
+    <!-- Passo 5: atividades iniciais -->
     <div v-if="passo === 5">
-      <h1>Escolhe 3 atividades para começar</h1>
-      <p class="secundario-texto">Escolhidas: {{ escolhidas.length }} de 3</p>
+      <h1>Escolhe {{ iniciais }} atividades para começar</h1>
+      <p v-if="sugestoesCompletadas" class="secundario-texto">Com as tuas respostas há poucas atividades, por isso juntámos outras para poderes escolher.</p>
+      <p class="secundario-texto">Escolhidas: {{ escolhidas.length }} de {{ iniciais }}</p>
       <label v-for="atividade in sugestoes" :key="atividade.id" class="opcao atividade">
         <input
           v-model="escolhidas"
           type="checkbox"
           :value="atividade.id"
-          :disabled="escolhidas.length >= 3 && !escolhidas.includes(atividade.id)"
+          :disabled="escolhidas.length >= iniciais && !escolhidas.includes(atividade.id)"
         />
         <OdsIcone :odsId="atividade.odsId" :tamanho="32" />
         <span>{{ atividade.titulo }} <span class="secundario-texto">({{ atividade.minutos }} min)</span></span>
@@ -64,7 +65,7 @@
     <div class="botoes">
       <button v-if="passo > 1" class="secundario" @click="passo--">Voltar</button>
       <button v-if="passo < 5" @click="seguinte">Seguinte</button>
-      <button v-else :disabled="escolhidas.length !== 3" @click="terminar">Começar o meu legado</button>
+      <button v-else :disabled="escolhidas.length !== iniciais" @click="terminar">Começar o meu legado</button>
     </div>
   </section>
 </template>
@@ -73,7 +74,7 @@
 import OdsIcone from '../components/OdsIcone.vue'
 import { useCatalogoStore } from '../stores/catalogo'
 import { useLegacyStore } from '../stores/legacy'
-import { PILARES, pilarDoODS } from '../utils/regras'
+import { PILARES, ATIVIDADES_INICIAIS, pilarDoODS } from '../utils/regras'
 import { useNotificacoesStore } from '../stores/notificacoes'
 import { NOMES_PILARES, NOMES_PREFERENCIAS } from '../utils/textos'
 
@@ -93,18 +94,20 @@ export default {
       pilares: PILARES,
       nomesPilares: NOMES_PILARES,
       nomesPreferencias: NOMES_PREFERENCIAS,
+      iniciais: ATIVIDADES_INICIAIS,
     }
   },
   computed: {
-    // Atividades simples das áreas escolhidas que cabem no tempo e nas preferências
+    // Atividades das áreas escolhidas que cabem no tempo e nas preferências (completadas pela store se forem poucas)
     sugestoes() {
-      let lista = this.legacy.atividadesElegiveis
-      if (this.areas.length > 0) {
-        lista = lista.filter((atividade) => this.areas.includes(pilarDoODS(atividade.odsId)))
-      }
-      // As mais curtas primeiro
-      lista = lista.slice().sort((a, b) => a.minutos - b.minutos)
-      return lista.slice(0, 12)
+      return this.legacy.sugestoesIniciais(this.areas)
+    },
+    // Há sugestões fora das áreas ou das preferências? (para explicar porquê)
+    sugestoesCompletadas() {
+      return this.sugestoes.some((atividade) => {
+        if (!this.legacy.eElegivel(atividade)) return true
+        return this.areas.length > 0 && !this.areas.includes(pilarDoODS(atividade.odsId))
+      })
     },
   },
   watch: {
@@ -118,6 +121,9 @@ export default {
   },
   // O cursor começa no campo do nome
   mounted() {
+    // As respostas começam vazias, também na store (que pode ter respostas antigas guardadas)
+    this.legacy.definirTempoDisponivel(this.tempo)
+    this.legacy.definirPreferencias(this.preferencias)
     this.$refs.campoNome.focus()
   },
   methods: {

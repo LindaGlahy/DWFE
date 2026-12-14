@@ -91,7 +91,7 @@ export default {
   height: 44px;
   border-radius: 50% 50% 50% 0;
   transform: rotate(-45deg);
-  border: 3px solid #ffffff;
+  border: 3px solid var(--branco);
   box-shadow: 0 2px 6px rgba(15, 24, 43, 0.4);
   display: flex;
   align-items: center;

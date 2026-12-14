@@ -10,7 +10,7 @@
 import { defineStore } from 'pinia'
 import { useCatalogoStore } from './catalogo'
 import { hojeReal, somarDias, diasEntre, nomeMes } from '../utils/datas'
-import { CUSTOS, LIMITES, MAX_BRILHAR, FIM_AGENDA, calcularIP, pilarDoODS, escolherAoAcaso } from '../utils/regras'
+import { CUSTOS, LIMITES, MAX_BRILHAR, FIM_AGENDA, ATIVIDADES_INICIAIS, MAX_SUGESTOES_INICIAIS, MINUTOS_POR_TEMPO, calcularIP, pilarDoODS, escolherAoAcaso } from '../utils/regras'
 import { NOMES_PILARES } from '../utils/textos'
 
 export const useLegacyStore = defineStore('legacy', {
@@ -137,16 +137,24 @@ export const useLegacyStore = defineStore('legacy', {
       return lista
     },
 
-    // A atividade cabe no tempo e nas preferências indicados no onboarding?
-    eElegivel: (state) => (atividade) => {
-      if (state.naoEParaMim.includes(atividade.id)) return false
-      if (state.tempoDisponivel === 'ate1h' && atividade.minutos > 60) return false
-      if (state.tempoDisponivel === '1a3h' && atividade.minutos > 180) return false
-      if (state.preferencias.includes('casa') && !atividade.casa) return false
-      if (state.preferencias.includes('sem_deslocacoes') && atividade.deslocacao) return false
-      if (state.preferencias.includes('sem_custos') && atividade.custo) return false
-      if (state.preferencias.includes('sem_esforco') && atividade.esforco) return false
+    // A atividade cabe no tempo disponível indicado no onboarding?
+    cabeNoTempo: (state) => (atividade) => {
+      if (state.tempoDisponivel === 'ate1h' && atividade.minutos > MINUTOS_POR_TEMPO.ate1h) return false
+      if (state.tempoDisponivel === '1a3h' && atividade.minutos > MINUTOS_POR_TEMPO['1a3h']) return false
       return true
+    },
+
+    // A atividade cabe no tempo e nas preferências indicados no onboarding?
+    eElegivel() {
+      return (atividade) => {
+        if (this.naoEParaMim.includes(atividade.id)) return false
+        if (!this.cabeNoTempo(atividade)) return false
+        if (this.preferencias.includes('casa') && !atividade.casa) return false
+        if (this.preferencias.includes('sem_deslocacoes') && atividade.deslocacao) return false
+        if (this.preferencias.includes('sem_custos') && atividade.custo) return false
+        if (this.preferencias.includes('sem_esforco') && atividade.esforco) return false
+        return true
+      }
     },
 
     // Atividades do catálogo que são elegíveis e que ainda não estão por fazer na lista
@@ -154,6 +162,32 @@ export const useLegacyStore = defineStore('legacy', {
       const catalogo = useCatalogoStore()
       const porFazer = this.atividadesPorFazer.map((item) => item.atividadeId)
       return catalogo.atividades.filter((atividade) => this.eElegivel(atividade) && !porFazer.includes(atividade.id))
+    },
+
+    // Sugestões do passo 5 do onboarding: primeiro as das áreas escolhidas (as mais curtas primeiro).
+    // Se não chegarem às atividades iniciais (GDD 7.2), junta as de outras áreas e, por fim, as que só cabem no tempo.
+    // Só se usa no onboarding, quando a lista por fazer e o "não é para mim" ainda estão vazios.
+    sugestoesIniciais() {
+      return (areas) => {
+        const catalogo = useCatalogoStore()
+        const elegiveis = this.atividadesElegiveis.slice().sort((a, b) => a.minutos - b.minutos)
+        let lista = elegiveis
+        if (areas.length > 0) {
+          lista = elegiveis.filter((atividade) => areas.includes(pilarDoODS(atividade.odsId)))
+        }
+        lista = lista.slice(0, MAX_SUGESTOES_INICIAIS)
+        // Poucas: junta as de outras áreas que respeitam as preferências
+        for (const atividade of elegiveis) {
+          if (lista.length < ATIVIDADES_INICIAIS && !lista.includes(atividade)) lista.push(atividade)
+        }
+        // Ainda poucas: junta as que só cabem no tempo
+        const soNoTempo = catalogo.atividades.filter((atividade) => this.cabeNoTempo(atividade))
+        soNoTempo.sort((a, b) => a.minutos - b.minutos)
+        for (const atividade of soNoTempo) {
+          if (lista.length < ATIVIDADES_INICIAIS && !lista.includes(atividade)) lista.push(atividade)
+        }
+        return lista
+      }
     },
 
     // Está na lista por fazer?

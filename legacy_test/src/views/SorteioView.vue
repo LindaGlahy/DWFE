@@ -65,9 +65,11 @@ export default {
       if (this.legacy.sorteioAtual === null) return 'var(--superficie)'
       return this.ods.cor
     },
+    // Texto branco nos ODS de cor escura e escuro nos de cor clara (campo textoClaro de ods.json, escolhido pelo contraste)
     corTexto() {
       if (this.legacy.sorteioAtual === null) return 'var(--texto)'
-      return '#ffffff'
+      if (this.ods.textoClaro) return 'var(--branco)'
+      return 'var(--texto)'
     },
   },
   // O ecrã fica com o foco para a barra de espaços funcionar
@@ -113,7 +115,7 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: background 0.4s;
+  transition: background 0.4s, color 0.4s;
 }
 
 .sorteio:focus {
@@ -121,7 +123,7 @@ export default {
 }
 
 .icone {
-  border: 3px solid #ffffff;
+  border: 3px solid currentColor;
 }
 
 .centrados {
@@ -129,7 +131,7 @@ export default {
 }
 
 button.branco {
-  background: #ffffff;
+  background: var(--branco);
   color: var(--texto);
 }
 
