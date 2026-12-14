@@ -103,4 +103,19 @@ Sessão nova. Lê o HANDOFF.md.
 2. Depois, corre o critic sobre o código todo, sem alterar nada, e mostra-me os bloqueantes. Diz-me se são os mesmos três da passagem anterior.
 ```
 
+**O que o Claude fez:** viu que a branch `chore/claude-settings` não existia (nem local nem no `origin`) e criou-a a partir da `main`. Antes do commit correu o critic sobre o que ia entrar. O critic mostrou que o início do PROMPTS.md era o registo do Manuel no `legacy-web`, em inglês; a pedido da utilizadora, essa tabela passou para `original-manuel/PROMPTS.md` e o cabeçalho foi reescrito em pt-PT. Fez o commit `988f2fe` "chore: configuração do Claude" com os 4 ficheiros pedidos (`git status -uall .claude` confirmou que da `.claude` só entraram o PROMPTS.md e o settings.json), sem coautor e sem push. Depois correu o critic sobre o código todo, sem alterar nada: 2 bloqueantes, 13 graves e 22 menores. Ficam 2 dos 3 bloqueantes anteriores (o onboarding e o texto branco no sorteio). O `outline: none` deixou de ser bloqueante: no painel do ODS não é falha (`tabindex="-1"`) e no sorteio passou a grave. Não há bloqueantes novos (relatório na entrada do WORKLOG de 2026-12-14, "2.ª passagem do critic"). Esta entrada foi preenchida depois do commit, por isso a alteração fica por commitar.
+
+### 2026-12-14
+
+```text
+Autorizo o passo 1: faz o commit da entrada que falta no PROMPTS.md, push da branch chore/claude-settings e junta à main.
+
+Antes de corrigires os bloqueantes, ajusta o critic:
+- A escala de gravidade: um comentário em falta não pode ter o mesmo peso que o GitHub Pages partido.
+- A "Matéria permitida": completa a lista com base no que as fichas em ../M1_Introducao/Fichas usam. Mostra-me a lista nova antes de guardar, para eu confirmar.
+- As cores dos ODS: aceita cores que vêm dos dados.
+
+Depois explica-me em palavras simples os 2 bloqueantes, e só então corrige-os numa branch de funcionalidade, com o critic e os testes no fim.
+```
+
 **O que o Claude fez:** por preencher (a tarefa ainda está a decorrer).
