@@ -1,4 +1,5 @@
 <template>
+  <!-- Página Onboarding: 5 passos antes de começar -->
   <section class="onboarding">
     <p class="secundario-texto">Passo {{ passo }} de 5</p>
 
@@ -71,9 +72,10 @@
 <script>
 import OdsIcone from '../components/OdsIcone.vue'
 import { useCatalogoStore } from '../stores/catalogo'
-import { useLegacyStore, PILARES, NOMES_PILARES, pilarDoODS } from '../stores/legacy'
+import { useLegacyStore } from '../stores/legacy'
+import { PILARES, pilarDoODS } from '../utils/regras'
 import { useNotificacoesStore } from '../stores/notificacoes'
-import { NOMES_PREFERENCIAS } from '../utils/textos'
+import { NOMES_PILARES, NOMES_PREFERENCIAS } from '../utils/textos'
 
 export default {
   components: { OdsIcone },
@@ -114,10 +116,12 @@ export default {
       this.legacy.definirPreferencias(valor)
     },
   },
+  // O cursor começa no campo do nome
   mounted() {
     this.$refs.campoNome.focus()
   },
   methods: {
+    // Passa ao passo seguinte (o nome é obrigatório)
     seguinte() {
       if (this.passo === 1 && this.nome === '') {
         this.notificacoes.erro('Escreve o teu nome para continuar.')
@@ -128,6 +132,7 @@ export default {
         this.escolhidas = []
       }
     },
+    // Guarda as respostas e vai para o Início
     terminar() {
       this.legacy.concluirOnboarding({
         nome: this.nome,

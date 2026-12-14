@@ -1,8 +1,10 @@
 <template>
   <aside class="barra-lateral">
+    <!-- Logo: leva à página principal -->
     <RouterLink to="/" class="logo">
       <img :src="base + 'logo.svg'" alt="Legacy" />
     </RouterLink>
+    <!-- Ligações para as páginas -->
     <nav>
       <RouterLink to="/">
         <img :src="base + 'icons/home.svg'" alt="" />
@@ -26,12 +28,14 @@
 </template>
 
 <script>
+// Barra lateral: logo e ligações para as páginas principais
 import { useLegacyStore } from '../stores/legacy'
 
 export default {
   data() {
     return {
       legacy: useLegacyStore(),
+      // Início do caminho das imagens da pasta public
       base: import.meta.env.BASE_URL,
     }
   },
@@ -85,8 +89,8 @@ nav a:hover {
   background: var(--subtil);
 }
 
-/* Página atual */
-nav a.router-link-exact-active {
+/* Página atual (inclui as rotas filhas, como /perfil/ods/1) */
+nav a.router-link-active {
   background: var(--marca-subtil);
   color: var(--marca-hover);
 }

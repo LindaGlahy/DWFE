@@ -1,4 +1,5 @@
 <template>
+  <!-- Página Início: sugestão do dia, pedidos de ajuda, eventos próximos e mapa -->
   <section>
     <h1>Olá, {{ legacy.nome }}</h1>
     <p class="secundario-texto">{{ legacy.tituloAtual }}</p>
@@ -51,7 +52,8 @@ import PedidoAjuda from '../components/PedidoAjuda.vue'
 import OdsIcone from '../components/OdsIcone.vue'
 import MapaEventos from '../components/MapaEventos.vue'
 import { useCatalogoStore } from '../stores/catalogo'
-import { useLegacyStore, LIMITES, pilarDoODS } from '../stores/legacy'
+import { useLegacyStore } from '../stores/legacy'
+import { LIMITES, pilarDoODS } from '../utils/regras'
 import { useNotificacoesStore } from '../stores/notificacoes'
 import { formatarData } from '../utils/datas'
 
@@ -66,10 +68,12 @@ export default {
     }
   },
   computed: {
+    // Atividade sugerida hoje
     sugestao() {
       if (this.legacy.sugestaoDiaria === null) return null
       return this.catalogo.procurarAtividade(this.legacy.sugestaoDiaria)
     },
+    // Última carta ainda por abrir
     ultimaCartaPorLer() {
       const porLer = this.legacy.cartasRecebidas.filter((carta) => !carta.lida)
       if (porLer.length === 0) return null
@@ -88,6 +92,7 @@ export default {
     formatarData(data) {
       return formatarData(data)
     },
+    // Ações da sugestão do dia
     guardarSugestao() {
       this.legacy.aceitarSugestao()
       this.notificacoes.sucesso('Guardada na tua lista de atividades.')
@@ -100,6 +105,7 @@ export default {
         this.notificacoes.erro(erro.message)
       }
     },
+    // Clicar num pin do mapa abre o evento
     abrirEvento(id) {
       this.$router.push({ name: 'evento', params: { id: id } })
     },

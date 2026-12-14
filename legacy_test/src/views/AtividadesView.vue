@@ -1,4 +1,5 @@
 <template>
+  <!-- Página Atividades: lista por fazer e atividades concluídas -->
   <section>
     <h1>Atividades</h1>
     <div class="botoes">
@@ -6,6 +7,7 @@
       <RouterLink class="botao secundario" :to="{ name: 'catalogo' }">Nova tarefa (5 IP)</RouterLink>
     </div>
 
+    <!-- Atividades por fazer -->
     <h2>Por fazer ({{ legacy.atividadesPorFazer.length }})</h2>
     <p v-if="legacy.atividadesPorFazer.length === 0" class="secundario-texto">
       A tua lista está vazia. Guarda a sugestão do dia ou experimenta um sorteio.
@@ -24,6 +26,7 @@
       </div>
     </div>
 
+    <!-- Atividades concluídas, com o estado da prova -->
     <h2>Concluídas ({{ legacy.atividadesConcluidas.length }})</h2>
     <div v-for="item in concluidasRecentes" :key="item.id" class="cartao item">
       <OdsIcone :odsId="item.odsId" :tamanho="40" />
@@ -65,15 +68,18 @@ export default {
     formatarData(data) {
       return formatarData(data)
     },
+    // Tira a atividade da lista
     remover(item) {
       this.legacy.removerAtividade(item.id)
       this.notificacoes.sucesso('"' + item.titulo + '" saiu da tua lista.')
     },
+    // Duração da atividade (vem do catálogo)
     minutos(item) {
       const atividade = this.catalogo.procurarAtividade(item.atividadeId)
       if (!atividade) return '?'
       return atividade.minutos
     },
+    // Prova registada para esta atividade
     procurarProva(item) {
       return this.legacy.provas.find((prova) => prova.itemId === item.id)
     },
@@ -82,6 +88,7 @@ export default {
       if (!prova) return ''
       return prova.estado
     },
+    // Texto com a visibilidade, os IP e o estado da prova
     descricaoProva(item) {
       if (item.origem === 'evento') return 'Evento (código do organizador)'
       const prova = this.procurarProva(item)

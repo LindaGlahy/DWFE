@@ -3,6 +3,7 @@
 </template>
 
 <script>
+// Mapa dos eventos (Leaflet + OpenStreetMap), com um pin do ODS de cada evento
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useCatalogoStore } from '../stores/catalogo'

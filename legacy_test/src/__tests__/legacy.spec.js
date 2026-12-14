@@ -1,8 +1,11 @@
+// Testes (Vitest) às regras principais do GDD
+
 import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { mount } from '@vue/test-utils'
 import { useCatalogoStore } from '../stores/catalogo'
-import { useLegacyStore, calcularIP } from '../stores/legacy'
+import { useLegacyStore } from '../stores/legacy'
+import { calcularIP } from '../utils/regras'
 import OdsIcone from '../components/OdsIcone.vue'
 import ods from '../../public/data/ods.json'
 import atividades from '../../public/data/atividades.json'

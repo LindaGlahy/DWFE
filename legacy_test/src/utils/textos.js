@@ -1,5 +1,13 @@
 // Textos usados em várias páginas
 
+export const NOMES_PILARES = {
+  pessoas: 'Pessoas',
+  planeta: 'Planeta',
+  prosperidade: 'Prosperidade',
+  paz: 'Paz',
+  parcerias: 'Parcerias',
+}
+
 export const NOMES_ESTADOS_ODS = {
   por_descobrir: 'Por descobrir',
   a_brilhar: 'A brilhar',

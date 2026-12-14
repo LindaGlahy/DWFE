@@ -1,5 +1,6 @@
 <template>
   <div class="notificacoes">
+    <!-- Clicar numa notificação fecha-a -->
     <div
       v-for="notificacao in notificacoes.lista"
       :key="notificacao.id"
@@ -15,6 +16,7 @@
 </template>
 
 <script>
+// Notificações no canto superior direito (desaparecem ao fim de 3 segundos)
 import { useNotificacoesStore } from '../stores/notificacoes'
 
 export default {

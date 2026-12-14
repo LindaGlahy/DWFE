@@ -29,9 +29,12 @@ Para ver as regras que dependem do tempo (7, 14 e 30 dias e as cartas), usa o si
 ## Estrutura
 
 ```
-public/data   dados em JSON (ODS, atividades, eventos, provas da comunidade)
-public/ods    ícones dos ODS
-src/stores    catalogo.js (lê os JSON) e legacy.js (estado do jogo)
-src/views     uma página por rota
-src/components componentes reutilizados
+public/data       dados em JSON (ODS, atividades, eventos, provas da comunidade)
+public/ods        ícones dos ODS
+public/icons      ícones da barra lateral e do botão +
+src/stores        catalogo.js (lê os JSON), legacy.js (estado do jogo) e notificacoes.js
+src/utils         regras.js (custos, limites, IP), textos.js e datas.js
+src/views         uma página por rota
+src/components    componentes reutilizados
+src/__tests__     testes com Vitest
 ```

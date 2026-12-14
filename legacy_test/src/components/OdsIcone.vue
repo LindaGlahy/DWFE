@@ -8,6 +8,7 @@
 </template>
 
 <script>
+// Ícone de um ODS (o aspeto muda com o estado)
 export default {
   props: {
     odsId: { type: Number, required: true },
@@ -15,6 +16,7 @@ export default {
     tamanho: { type: Number, default: 56 },
   },
   computed: {
+    // Caminho do ícone em public/ods (ex.: ods-07.svg)
     caminho() {
       let numero = String(this.odsId)
       if (numero.length === 1) numero = '0' + numero

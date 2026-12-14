@@ -1,4 +1,5 @@
 <template>
+  <!-- Página Perfil: título, estados dos ODS, cartas, legados e preferências -->
   <section>
     <h1>{{ legacy.nome }}</h1>
     <p class="titulo">{{ legacy.tituloAtual }}</p>
@@ -11,7 +12,7 @@
     <!-- Estados dos 17 ODS -->
     <h2>Os teus ODS</h2>
     <div class="grelha">
-      <RouterLink v-for="ods in catalogo.ods" :key="ods.id" :to="{ name: 'ods', params: { id: ods.id } }" class="ods">
+      <RouterLink v-for="ods in catalogo.ods" :key="ods.id" :to="{ name: 'perfilOds', params: { id: ods.id } }" class="ods">
         <OdsIcone :odsId="ods.id" :estado="legacy.estadoODS[ods.id]" :tamanho="72" />
         <span>{{ nomesEstados[legacy.estadoODS[ods.id]] }}</span>
       </RouterLink>
@@ -52,6 +53,9 @@
     </p>
 
     <button class="secundario" @click="recomecar">Recomeçar do zero</button>
+
+    <!-- Painel lateral do ODS escolhido (rota filha /perfil/ods/:id) -->
+    <RouterView />
   </section>
 </template>
 
@@ -59,9 +63,10 @@
 import OdsIcone from '../components/OdsIcone.vue'
 import PedidoAjuda from '../components/PedidoAjuda.vue'
 import { useCatalogoStore } from '../stores/catalogo'
-import { useLegacyStore, MAX_BRILHAR, NOMES_PILARES } from '../stores/legacy'
+import { useLegacyStore } from '../stores/legacy'
+import { MAX_BRILHAR } from '../utils/regras'
 import { formatarData } from '../utils/datas'
-import { NOMES_ESTADOS_ODS, NOMES_TEMPO, NOMES_PREFERENCIAS } from '../utils/textos'
+import { NOMES_PILARES, NOMES_ESTADOS_ODS, NOMES_TEMPO, NOMES_PREFERENCIAS } from '../utils/textos'
 
 export default {
   components: { OdsIcone, PedidoAjuda },
@@ -79,6 +84,7 @@ export default {
     cartas() {
       return this.legacy.cartasRecebidas.slice().reverse()
     },
+    // Textos das preferências do onboarding
     textoAreas() {
       if (this.legacy.areasInteresse.length === 0) return 'todas'
       return this.legacy.areasInteresse.map((area) => NOMES_PILARES[area]).join(', ')
@@ -92,6 +98,7 @@ export default {
     formatarData(data) {
       return formatarData(data)
     },
+    // Apaga tudo e volta ao onboarding
     recomecar() {
       if (confirm('Queres mesmo apagar tudo e recomeçar?')) {
         this.legacy.recomecar()

@@ -1,3 +1,5 @@
+// Ponto de entrada: cria a app Vue com o Pinia (e a persistência) e o router
+
 import './assets/main.css'
 
 import { createApp } from 'vue'

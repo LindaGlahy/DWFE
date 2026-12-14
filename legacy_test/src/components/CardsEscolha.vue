@@ -1,5 +1,4 @@
 <template>
-  <!-- ST02: depois de cada atividade concluída surgem dois cards, sem rótulos -->
   <div v-if="legacy.cardsEscolha !== null" class="fundo-modal">
     <div class="modal">
       <h2>E agora?</h2>
@@ -17,6 +16,7 @@
 </template>
 
 <script>
+// Dois cards (ST02): aparecem depois de cada atividade concluída, sem rótulos
 import CartaoAtividade from './CartaoAtividade.vue'
 import { useCatalogoStore } from '../stores/catalogo'
 import { useLegacyStore } from '../stores/legacy'
@@ -32,6 +32,7 @@ export default {
     }
   },
   methods: {
+    // Guarda a escolha ('continuar' ou 'explorar')
     escolher(tipo) {
       const atividade = this.catalogo.procurarAtividade(this.legacy.cardsEscolha[tipo])
       this.legacy.escolherCard(tipo)

@@ -1,4 +1,5 @@
 <template>
+  <!-- Página Comunidade: validar provas, as tuas provas e feed -->
   <section>
     <h1>Comunidade</h1>
 
@@ -57,7 +58,8 @@
 <script>
 import OdsIcone from '../components/OdsIcone.vue'
 import { useCatalogoStore } from '../stores/catalogo'
-import { useLegacyStore, LIMITES } from '../stores/legacy'
+import { useLegacyStore } from '../stores/legacy'
+import { LIMITES } from '../utils/regras'
 import { useNotificacoesStore } from '../stores/notificacoes'
 import { formatarData } from '../utils/datas'
 import { NOMES_VISIBILIDADE, NOMES_ESTADOS_PROVA } from '../utils/textos'
@@ -83,9 +85,11 @@ export default {
       }
       return null
     },
+    // As minhas provas com fotografia partilhada
     minhasProvas() {
       return this.legacy.provas.filter((prova) => prova.fotografia !== '' && (prova.visibilidade !== 'privada' || prova.estado === 'rejeitada'))
     },
+    // Ações públicas (minhas e da comunidade)
     feed() {
       const lista = []
       for (const prova of this.legacy.provas) {
@@ -110,6 +114,7 @@ export default {
     formatarData(data) {
       return formatarData(data)
     },
+    // Voto "sim" ou "não" na prova de outra pessoa
     validar(voto) {
       try {
         this.legacy.validarProvaComunidade(this.proximaProva.id, voto)

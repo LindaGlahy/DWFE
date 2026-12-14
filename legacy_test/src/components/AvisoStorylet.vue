@@ -1,5 +1,5 @@
 <template>
-  <!-- Storylets de narração: novo título, ODS apagado ou reacendido, limite de brilho, validações -->
+  <!-- Mostra um aviso de cada vez (depois de escolhido o card) -->
   <div v-if="legacy.avisos.length > 0 && legacy.cardsEscolha === null" class="fundo-modal">
     <div class="modal aviso">
       <h2>{{ legacy.avisos[0].titulo }}</h2>
@@ -15,6 +15,7 @@
 </template>
 
 <script>
+// Avisos (storylets de narração): novo título, ODS apagado ou reacendido, limite de brilho, validações
 import { useLegacyStore } from '../stores/legacy'
 
 export default {

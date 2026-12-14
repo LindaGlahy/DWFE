@@ -1,4 +1,5 @@
 <template>
+  <!-- Página de uma carta do "eu de 2030" -->
   <section v-if="carta">
     <RouterLink :to="{ name: 'perfil' }">← Perfil</RouterLink>
     <article class="carta">
@@ -37,9 +38,11 @@ export default {
     }
   },
   computed: {
+    // Carta escolhida no endereço (/cartas/:id)
     carta() {
       return this.legacy.cartasRecebidas.find((carta) => carta.id === Number(this.$route.params.id))
     },
+    // Atividade proposta no fim da carta
     atividadeProposta() {
       if (!this.carta || this.carta.passoAtividadeId === null) return null
       return this.catalogo.procurarAtividade(this.carta.passoAtividadeId)
@@ -53,6 +56,7 @@ export default {
     formatarData(data) {
       return formatarData(data)
     },
+    // Junta a atividade proposta à lista
     escolherPasso() {
       this.legacy.registarEnvolvimentoCarta(this.carta.id)
       this.notificacoes.sucesso('"' + this.atividadeProposta.titulo + '" entrou na tua lista.')

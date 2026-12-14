@@ -1,4 +1,5 @@
 <template>
+  <!-- Página Eventos: código de presença, eventos inscritos e outros eventos -->
   <section>
     <h1>Eventos</h1>
 
@@ -10,6 +11,7 @@
       <button type="submit">Registar presença</button>
     </form>
 
+    <!-- Eventos em que estou inscrito -->
     <h2>Os teus eventos</h2>
     <p v-if="inscritos.length === 0" class="secundario-texto">
       Ainda não te inscreveste em nenhum evento. Escolhe um dos eventos abaixo.
@@ -32,6 +34,7 @@
       <span class="ver">Ver →</span>
     </RouterLink>
 
+    <!-- Eventos em que ainda não estou inscrito -->
     <h2>Outros eventos</h2>
     <p v-if="outros.length === 0" class="secundario-texto">Não há outros eventos marcados.</p>
     <div v-for="evento in outros" :key="evento.id" class="cartao evento">
@@ -66,6 +69,7 @@ export default {
     }
   },
   computed: {
+    // Eventos em que estou inscrito
     inscritos() {
       return this.catalogo.eventos.filter((evento) => this.legacy.eventosInscritos.includes(evento.id))
     },
@@ -83,10 +87,12 @@ export default {
     formatarData(data) {
       return formatarData(data)
     },
+    // Inscrição num evento da lista
     inscrever(evento) {
       this.legacy.inscreverEvento(evento.id)
       this.notificacoes.sucesso('Inscreveste-te em "' + evento.titulo + '".')
     },
+    // Regista a presença com o código escrito
     registarPresenca() {
       try {
         const evento = this.legacy.participarEvento(this.codigo)

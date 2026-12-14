@@ -13,6 +13,7 @@
     <!-- A descrição só aparece quando se abre o card -->
     <p v-if="aberto" class="secundario-texto">{{ atividade.descricao }}</p>
     <button v-else class="ver-mais" @click="aberto = true">Ver descrição</button>
+    <!-- Botões enviados pela página que usa o cartão -->
     <div class="botoes">
       <slot></slot>
     </div>
@@ -20,6 +21,7 @@
 </template>
 
 <script>
+// Cartão de uma atividade do catálogo (os botões vêm pelo slot)
 import OdsIcone from './OdsIcone.vue'
 
 export default {
@@ -29,6 +31,7 @@ export default {
   },
   data() {
     return {
+      // A descrição começa escondida
       aberto: false,
     }
   },

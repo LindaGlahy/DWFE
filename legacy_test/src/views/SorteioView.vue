@@ -1,4 +1,5 @@
 <template>
+  <!-- Página Sorteio (ST10): sortear com o botão ou com a barra de espaços -->
   <!-- O ecrã recebe o foco para se poder sortear com a barra de espaços -->
   <section
     ref="ecra"
@@ -7,6 +8,7 @@
     :style="{ background: corFundo, color: corTexto }"
     @keyup.space.self="sortear"
   >
+    <!-- Antes de sortear -->
     <template v-if="legacy.sorteioAtual === null">
       <h1>Sortear uma atividade</h1>
       <p>Por {{ custos.sorteio }} IP, menos do que custa escolher uma tarefa, recebes uma atividade ao acaso que cabe no teu tempo e nas tuas preferências.</p>
@@ -15,6 +17,7 @@
       <p class="secundario-texto">ou carrega na barra de espaços</p>
     </template>
 
+    <!-- Atividade sorteada -->
     <template v-else>
       <OdsIcone :odsId="legacy.sorteioAtual.odsId" :tamanho="96" class="icone" />
       <p>ODS {{ ods.id }} · {{ ods.nome }}</p>
@@ -34,7 +37,8 @@
 <script>
 import OdsIcone from '../components/OdsIcone.vue'
 import { useCatalogoStore } from '../stores/catalogo'
-import { useLegacyStore, CUSTOS, LIMITES } from '../stores/legacy'
+import { useLegacyStore } from '../stores/legacy'
+import { CUSTOS, LIMITES } from '../utils/regras'
 import { useNotificacoesStore } from '../stores/notificacoes'
 
 export default {
@@ -49,6 +53,7 @@ export default {
     }
   },
   computed: {
+    // ODS e atividade sorteados
     ods() {
       return this.catalogo.procurarODS(this.legacy.sorteioAtual.odsId)
     },
@@ -65,10 +70,12 @@ export default {
       return '#ffffff'
     },
   },
+  // O ecrã fica com o foco para a barra de espaços funcionar
   mounted() {
     this.$refs.ecra.focus()
   },
   methods: {
+    // Ações do sorteio (depois de cada uma, o foco volta ao ecrã)
     sortear() {
       try {
         this.legacy.sortearAtividade()

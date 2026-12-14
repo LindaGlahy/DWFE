@@ -1,3 +1,5 @@
+// Rotas da aplicação (Vue Router)
+
 import { createRouter, createWebHistory } from 'vue-router'
 import OnboardingView from '../views/OnboardingView.vue'
 import InicioView from '../views/InicioView.vue'
@@ -8,6 +10,7 @@ import SorteioView from '../views/SorteioView.vue'
 import ComunidadeView from '../views/ComunidadeView.vue'
 import PerfilView from '../views/PerfilView.vue'
 import OdsView from '../views/OdsView.vue'
+import OdsPainel from '../views/OdsPainel.vue'
 import CartaView from '../views/CartaView.vue'
 import EventosView from '../views/EventosView.vue'
 import EventoView from '../views/EventoView.vue'
@@ -24,7 +27,13 @@ const router = createRouter({
     { path: '/atividades/:id/registar', name: 'registar', component: RegistarAcaoView },
     { path: '/sorteio', name: 'sorteio', component: SorteioView },
     { path: '/comunidade', name: 'comunidade', component: ComunidadeView },
-    { path: '/perfil', name: 'perfil', component: PerfilView },
+    {
+      path: '/perfil',
+      name: 'perfil',
+      component: PerfilView,
+      // Rota filha: o painel lateral do ODS abre por cima do perfil
+      children: [{ path: 'ods/:id', name: 'perfilOds', component: OdsPainel }],
+    },
     { path: '/ods/:id', name: 'ods', component: OdsView },
     { path: '/cartas/:id', name: 'carta', component: CartaView },
     { path: '/eventos', name: 'eventos', component: EventosView },

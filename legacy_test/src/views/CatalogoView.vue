@@ -1,8 +1,10 @@
 <template>
+  <!-- Página Nova tarefa: catálogo de atividades (cada tarefa custa 5 IP) -->
   <section>
     <h1>Nova tarefa</h1>
     <p class="secundario-texto">Escolhe uma atividade do catálogo. Cada tarefa custa 5 IP. Tens {{ legacy.saldoIP }} IP.</p>
 
+    <!-- Filtros -->
     <label for="filtro">Filtrar por ODS: </label>
     <select id="filtro" v-model="filtroODS">
       <option value="">Todos</option>
@@ -11,6 +13,7 @@
     <label class="so-elegiveis"><input v-model="soElegiveis" type="checkbox" /> Só as que cabem no meu tempo e preferências</label>
 
 
+    <!-- Lista de atividades -->
     <CartaoAtividade v-for="atividade in atividades" :key="atividade.id" :atividade="atividade">
       <span v-if="legacy.estaNaLista(atividade.id)" class="etiqueta">Na tua lista ✓</span>
       <button v-else :disabled="!legacy.podeGastar('tarefa')" @click="adicionar(atividade)">Adicionar (5 IP)</button>
@@ -36,6 +39,7 @@ export default {
     }
   },
   computed: {
+    // Atividades do catálogo depois dos filtros
     atividades() {
       let lista = this.catalogo.atividades.filter((atividade) => !this.legacy.naoEParaMim.includes(atividade.id))
       if (this.soElegiveis) {
@@ -48,6 +52,7 @@ export default {
     },
   },
   methods: {
+    // Junta a atividade à lista e gasta 5 IP
     adicionar(atividade) {
       try {
         this.legacy.comprarTarefa(atividade.id)

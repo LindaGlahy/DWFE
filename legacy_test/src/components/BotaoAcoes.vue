@@ -1,6 +1,6 @@
 <template>
-  <!-- Botão de ações rápidas, sempre no canto inferior direito -->
   <div class="acoes">
+    <!-- Menu com as três ações -->
     <div v-if="menuAberto" class="menu">
       <RouterLink class="botao" :to="{ name: 'atividades' }" @click="menuAberto = false">Registar ação</RouterLink>
       <RouterLink class="botao" :to="{ name: 'sorteio' }" @click="menuAberto = false">Sortear atividade (3 IP)</RouterLink>
@@ -18,9 +18,11 @@
 </template>
 
 <script>
+// Botão +: ações rápidas, sempre no canto inferior direito
 export default {
   data() {
     return {
+      // O menu começa fechado
       menuAberto: false,
       base: import.meta.env.BASE_URL,
     }

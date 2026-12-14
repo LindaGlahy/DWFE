@@ -2,6 +2,7 @@
   {
     "id": 1,
     "nome": "Erradicar a pobreza",
+    "descricao": "Acabar com a pobreza em todas as suas formas, em todo o lado.",
     "pilar": "pessoas",
     "cor": "#e5243b",
     "titulo": "Mão Estendida",
@@ -12,6 +13,7 @@
   {
     "id": 2,
     "nome": "Erradicar a fome",
+    "descricao": "Acabar com a fome, garantir o acesso a alimentação de qualidade e promover a agricultura sustentável.",
     "pilar": "pessoas",
     "cor": "#dda63a",
     "titulo": "Mesa Partilhada",
@@ -22,6 +24,7 @@
   {
     "id": 3,
     "nome": "Saúde de qualidade",
+    "descricao": "Garantir uma vida saudável e promover o bem-estar para todos, em todas as idades.",
     "pilar": "pessoas",
     "cor": "#4c9f38",
     "titulo": "Passo Saudável",
@@ -32,6 +35,7 @@
   {
     "id": 4,
     "nome": "Educação de qualidade",
+    "descricao": "Garantir uma educação inclusiva e de qualidade e oportunidades de aprender ao longo da vida.",
     "pilar": "pessoas",
     "cor": "#c5192d",
     "titulo": "Voz que Ensina",
@@ -42,6 +46,7 @@
   {
     "id": 5,
     "nome": "Igualdade de género",
+    "descricao": "Alcançar a igualdade de género e dar poder a todas as mulheres e raparigas.",
     "pilar": "pessoas",
     "cor": "#ff3a21",
     "titulo": "Ponte de Iguais",
@@ -52,6 +57,7 @@
   {
     "id": 6,
     "nome": "Água potável e saneamento",
+    "descricao": "Garantir água potável e saneamento para todos, com uma gestão sustentável.",
     "pilar": "planeta",
     "cor": "#26bde2",
     "titulo": "Guarda da Água",
@@ -62,6 +68,7 @@
   {
     "id": 7,
     "nome": "Energias renováveis e acessíveis",
+    "descricao": "Garantir o acesso a energia fiável, sustentável, moderna e a um preço acessível para todos.",
     "pilar": "prosperidade",
     "cor": "#fcc30b",
     "titulo": "Luz Limpa",
@@ -72,6 +79,7 @@
   {
     "id": 8,
     "nome": "Trabalho digno e crescimento económico",
+    "descricao": "Promover um crescimento económico sustentável, emprego pleno e trabalho digno para todos.",
     "pilar": "prosperidade",
     "cor": "#a21942",
     "titulo": "Mão do Comércio Justo",
@@ -82,6 +90,7 @@
   {
     "id": 9,
     "nome": "Indústria, inovação e infraestruturas",
+    "descricao": "Construir infraestruturas resilientes, promover uma indústria sustentável e apoiar a inovação.",
     "pilar": "prosperidade",
     "cor": "#fd6925",
     "titulo": "Engenho Reparador",
@@ -92,6 +101,7 @@
   {
     "id": 10,
     "nome": "Reduzir as desigualdades",
+    "descricao": "Reduzir as desigualdades dentro de cada país e entre países.",
     "pilar": "prosperidade",
     "cor": "#dd1367",
     "titulo": "Laço Comum",
@@ -102,6 +112,7 @@
   {
     "id": 11,
     "nome": "Cidades e comunidades sustentáveis",
+    "descricao": "Tornar as cidades e as comunidades inclusivas, seguras, resilientes e sustentáveis.",
     "pilar": "prosperidade",
     "cor": "#fd9d24",
     "titulo": "Raiz do Bairro",
@@ -112,6 +123,7 @@
   {
     "id": 12,
     "nome": "Produção e consumo sustentáveis",
+    "descricao": "Garantir formas de consumo e de produção sustentáveis.",
     "pilar": "planeta",
     "cor": "#bf8b2e",
     "titulo": "Guarda do Consumo",
@@ -122,6 +134,7 @@
   {
     "id": 13,
     "nome": "Ação climática",
+    "descricao": "Agir com urgência para combater as alterações climáticas e os seus impactos.",
     "pilar": "planeta",
     "cor": "#3f7e44",
     "titulo": "Sentinela do Clima",
@@ -132,6 +145,7 @@
   {
     "id": 14,
     "nome": "Proteger a vida marinha",
+    "descricao": "Conservar e usar de forma sustentável os oceanos, os mares e os recursos marinhos.",
     "pilar": "planeta",
     "cor": "#0a97d9",
     "titulo": "Sentinela do Mar",
@@ -142,6 +156,7 @@
   {
     "id": 15,
     "nome": "Proteger a vida terrestre",
+    "descricao": "Proteger e recuperar os ecossistemas terrestres, travar a desflorestação e a perda de biodiversidade.",
     "pilar": "planeta",
     "cor": "#56c02b",
     "titulo": "Raiz da Terra",
@@ -152,6 +167,7 @@
   {
     "id": 16,
     "nome": "Paz, justiça e instituições eficazes",
+    "descricao": "Promover sociedades pacíficas e inclusivas, acesso à justiça e instituições eficazes.",
     "pilar": "paz",
     "cor": "#00689d",
     "titulo": "Voz da Assembleia",
@@ -162,6 +178,7 @@
   {
     "id": 17,
     "nome": "Parcerias para a implementação dos objetivos",
+    "descricao": "Reforçar as parcerias entre países, organizações e pessoas para cumprir os objetivos.",
     "pilar": "parcerias",
     "cor": "#19486a",
     "titulo": "Elo das Parcerias",

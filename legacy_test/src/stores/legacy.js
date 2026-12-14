@@ -1,68 +1,26 @@
+// Store principal do Legacy: estado do jogo (variáveis da secção 7.2 do GDD)
+//
+// Índice das ações:
+//   1. Onboarding          6. Dois cards (ST02)        11. Eventos (ST09)
+//   2. Tempo (dias)        7. Título (ST08)            12. Avisos
+//   3. IP                  8. Sugestão do dia (ST03)   13. Cartas do "eu de 2030" (ST01, ST12 a ST14)
+//   4. Lista e registo     9. Sorteio (ST10)
+//   5. Estados dos ODS    10. Validação das provas (ST11, ST15, ST16)
+
 import { defineStore } from 'pinia'
 import { useCatalogoStore } from './catalogo'
-import { hojeReal, somarDias, diasEntre, nomeMes } from '@/utils/datas'
-
-// Pilares da Agenda 2030 usados como áreas de interesse (GDD 5.2)
-export const PILARES = {
-  pessoas: [1, 2, 3, 4, 5],
-  planeta: [6, 12, 13, 14, 15],
-  prosperidade: [7, 8, 9, 10, 11],
-  paz: [16],
-  parcerias: [17],
-}
-
-export const NOMES_PILARES = {
-  pessoas: 'Pessoas',
-  planeta: 'Planeta',
-  prosperidade: 'Prosperidade',
-  paz: 'Paz',
-  parcerias: 'Parcerias',
-}
-
-// Quanto custa cada uso de IP (o sorteio custa menos do que escolher uma tarefa)
-export const CUSTOS = { troca: 3, tarefa: 5, sorteio: 3 }
-
-// Limites por dia
-export const LIMITES = { trocas: 3, sorteios: 3, validacoes: 10, acoesSemFoto: 3 }
-
-// Máximo de ODS a brilhar ao mesmo tempo
-export const MAX_BRILHAR = 5
-
-// Último dia da Agenda 2030
-const FIM_AGENDA = '2030-12-31'
-
-// IP ganhos ao registar uma ação (GDD 7.1)
-export function calcularIP(visibilidade, temFoto) {
-  if (visibilidade === 'publica') {
-    if (temFoto) return 10
-    return 6
-  }
-  if (visibilidade === 'amigos') {
-    if (temFoto) return 7
-    return 4
-  }
-  return 2
-}
-
-export function pilarDoODS(odsId) {
-  for (const pilar in PILARES) {
-    if (PILARES[pilar].includes(Number(odsId))) return pilar
-  }
-  return ''
-}
-
-function escolherAoAcaso(lista) {
-  if (lista.length === 0) return null
-  return lista[Math.floor(Math.random() * lista.length)]
-}
+import { hojeReal, somarDias, diasEntre, nomeMes } from '../utils/datas'
+import { CUSTOS, LIMITES, MAX_BRILHAR, FIM_AGENDA, calcularIP, pilarDoODS, escolherAoAcaso } from '../utils/regras'
+import { NOMES_PILARES } from '../utils/textos'
 
 export const useLegacyStore = defineStore('legacy', {
   state: () => ({
+    // Utilizador e data
     nome: '',
     onboardingFeito: false,
     hoje: '', // data simulada 'AAAA-MM-DD'
-    inicioHistorico: '',
-    proximoId: 1,
+    inicioHistorico: '', // dia em que começou (para os 3 meses do legado)
+    proximoId: 1, // contador para dar ids a atividades, provas, cartas e avisos
 
     // Onboarding
     tempoDisponivel: '', // 'ate1h', '1a3h' ou 'mais3h'
@@ -70,6 +28,7 @@ export const useLegacyStore = defineStore('legacy', {
     preferencias: [], // 'casa', 'sem_deslocacoes', 'sem_custos', 'sem_esforco'
     naoEParaMim: [], // ids de atividades que deixam de aparecer
 
+    // Lista de atividades do utilizador
     // { id, atividadeId, odsId, titulo, estado: 'por_fazer' | 'concluida', dataAdicao, dataConclusao, origem }
     listaAtividades: [],
 
@@ -78,21 +37,27 @@ export const useLegacyStore = defineStore('legacy', {
     atividadesPorODS: {},
     ultimaAtividadeODS: {},
 
+    // Dois cards depois de cada atividade
     cardsEscolha: null, // { continuar: idAtividade, explorar: idAtividade }
     historicoEscolhas: { continuar: 0, explorar: 0 },
 
+    // Provas das ações registadas e saldo de pontos de impacto
     // { id, itemId, titulo, odsId, fotografia, visibilidade, estado, votosSim, votosNao, data, ip }
     provas: [],
     saldoIP: 0,
+
+    // Usos do dia
 
     sugestaoDiaria: null, // id da atividade sugerida hoje
     usosHoje: { trocas: 0, sorteios: 0, validacoes: 0, acoesSemFoto: 0 },
     sorteioAtual: null, // { atividadeId, odsId }
 
+    // Título, cartas e legados
     tituloAtual: 'Por definir',
     cartasRecebidas: [],
     legados: [], // { ano, legado }
 
+    // Pedidos de ajuda, eventos, validações e avisos
     pedidosAjuda: [], // { odsId, atividadeId }
     eventosInscritos: [], // ids dos eventos em que me inscrevi
     eventosFeitos: [], // ids dos eventos com presença registada
@@ -155,10 +120,12 @@ export const useLegacyStore = defineStore('legacy', {
       return true
     },
 
+    // Atividades da lista por fazer e concluídas
     atividadesPorFazer: (state) => state.listaAtividades.filter((item) => item.estado === 'por_fazer'),
 
     atividadesConcluidas: (state) => state.listaAtividades.filter((item) => item.estado === 'concluida'),
 
+    // Número de cartas ainda por abrir
     cartasPorLer: (state) => state.cartasRecebidas.filter((carta) => !carta.lida).length,
 
     // ODS a esmorecer ou apagados (os por descobrir não contam como falha)
@@ -199,7 +166,7 @@ export const useLegacyStore = defineStore('legacy', {
   },
 
   actions: {
-    // ---------- Onboarding ----------
+    // ---------- 1. Onboarding ----------
 
     definirTempoDisponivel(escalao) {
       this.tempoDisponivel = escalao
@@ -213,6 +180,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.preferencias = lista
     },
 
+    // Todos os ODS começam "por descobrir"
     iniciarODS() {
       for (let id = 1; id <= 17; id++) {
         this.estadoODS[id] = 'por_descobrir'
@@ -221,6 +189,7 @@ export const useLegacyStore = defineStore('legacy', {
       }
     },
 
+    // Guarda as respostas do onboarding e envia a carta de boas-vindas (ST01)
     concluirOnboarding(dados) {
       this.nome = dados.nome
       this.definirTempoDisponivel(dados.tempo)
@@ -239,11 +208,12 @@ export const useLegacyStore = defineStore('legacy', {
       this.gerarSugestao()
     },
 
+    // Apaga tudo e volta ao início
     recomecar() {
       this.$reset()
     },
 
-    // ---------- Tempo ----------
+    // ---------- 2. Tempo (dias) ----------
 
     // Sempre que a aplicação abre: acerta a data e recalcula os estados dos ODS
     abrirApp() {
@@ -255,6 +225,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.atualizarEstadosODS()
     },
 
+    // Avança n dias (simulador de data)
     avancarDias(n) {
       for (let i = 0; i < n; i++) {
         this.hoje = somarDias(this.hoje, 1)
@@ -262,6 +233,7 @@ export const useLegacyStore = defineStore('legacy', {
       }
     },
 
+    // Avança dia a dia até chegar a uma data
     irParaData(data) {
       while (this.hoje < data) {
         this.hoje = somarDias(this.hoje, 1)
@@ -269,6 +241,7 @@ export const useLegacyStore = defineStore('legacy', {
       }
     },
 
+    // Tudo o que acontece quando começa um dia novo
     novoDia() {
       this.reiniciarDia()
       this.atualizarEstadosODS()
@@ -277,6 +250,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.gerarSugestao()
     },
 
+    // Os usos do dia voltam a zero
     reiniciarDia() {
       this.usosHoje.trocas = 0
       this.usosHoje.sorteios = 0
@@ -284,7 +258,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.usosHoje.acoesSemFoto = 0
     },
 
-    // ---------- IP ----------
+    // ---------- 3. IP ----------
 
     ganharIP(quantidade) {
       this.saldoIP = this.saldoIP + quantidade
@@ -307,14 +281,15 @@ export const useLegacyStore = defineStore('legacy', {
       }
     },
 
-    // ---------- Lista de atividades ----------
+    // ---------- 4. Lista de atividades e registo de ações ----------
 
+    // Junta uma atividade do catálogo à lista (a origem diz de onde veio)
     adicionarAtividade(atividadeId, origem) {
       const catalogo = useCatalogoStore()
       const atividade = catalogo.procurarAtividade(atividadeId)
-      if (!atividade) return false
+      if (!atividade) return
       // Não repete uma atividade que já está por fazer
-      if (this.estaNaLista(atividade.id)) return false
+      if (this.estaNaLista(atividade.id)) return
 
       this.listaAtividades.push({
         id: this.proximoId,
@@ -327,7 +302,6 @@ export const useLegacyStore = defineStore('legacy', {
         origem: origem,
       })
       this.proximoId++
-      return true
     },
 
     // Acrescentar uma tarefa escolhida do catálogo custa IP
@@ -340,10 +314,12 @@ export const useLegacyStore = defineStore('legacy', {
       this.adicionarAtividade(atividadeId, 'tarefa')
     },
 
+    // Tira uma atividade da lista
     removerAtividade(itemId) {
       this.listaAtividades = this.listaAtividades.filter((item) => item.id !== itemId)
     },
 
+    // A atividade deixa de aparecer nas sugestões e nos sorteios
     marcarNaoEParaMim(atividadeId) {
       if (!this.naoEParaMim.includes(atividadeId)) {
         this.naoEParaMim.push(atividadeId)
@@ -356,8 +332,7 @@ export const useLegacyStore = defineStore('legacy', {
       }
     },
 
-    // ---------- Registo de ações ----------
-
+    // Regista uma ação: guarda a prova, dá os IP e acende o ODS
     registarAcao(itemId, visibilidade, fotografia) {
       const item = this.listaAtividades.find((item) => item.id === Number(itemId))
       if (!item || item.estado === 'concluida') {
@@ -414,8 +389,9 @@ export const useLegacyStore = defineStore('legacy', {
       this.gerarCards()
     },
 
-    // ---------- Estados dos ODS ----------
+    // ---------- 5. Estados dos ODS ----------
 
+    // Uma atividade num ODS: acende-o (ou reacende-o, se estava apagado)
     registarAtividadeODS(odsId) {
       const antes = this.estadoODS[odsId]
       this.atividadesPorODS[odsId]++
@@ -433,6 +409,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.verificarLimiteBrilho(Number(odsId))
     },
 
+    // ST06: ODS reacendido, com anel dourado
     reacenderODS(odsId) {
       const catalogo = useCatalogoStore()
       this.estadoODS[odsId] = 'reacendido'
@@ -442,7 +419,7 @@ export const useLegacyStore = defineStore('legacy', {
       )
     },
 
-    // Só cinco ODS podem brilhar: o sexto empurra o mais antigo para "a esmorecer"
+    // ST07: só cinco ODS podem brilhar; o sexto empurra o mais antigo para "a esmorecer"
     verificarLimiteBrilho(odsNovo) {
       if (this.odsABrilhar <= MAX_BRILHAR) return
 
@@ -466,7 +443,7 @@ export const useLegacyStore = defineStore('legacy', {
       )
     },
 
-    // Calculado a partir da última atividade de cada ODS
+    // Esmorece aos 7 dias sem atividade e apaga-se aos 30 (ST05)
     atualizarEstadosODS() {
       const catalogo = useCatalogoStore()
       for (let id = 1; id <= 17; id++) {
@@ -489,8 +466,7 @@ export const useLegacyStore = defineStore('legacy', {
       }
     },
 
-    // ---------- Pedido de ajuda de um ODS (ST04) ----------
-
+    // ST04: um ODS a esmorecer pede ajuda
     criarPedidoAjuda(odsId) {
       const jaExiste = this.pedidosAjuda.find((pedido) => pedido.odsId === odsId)
       if (jaExiste) return
@@ -506,6 +482,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.pedidosAjuda.push({ odsId: odsId, atividadeId: maisCurta.id })
     },
 
+    // Aceitar: a atividade sugerida pelo ODS entra na lista
     aceitarPedido(odsId) {
       const pedido = this.pedidosAjuda.find((pedido) => pedido.odsId === odsId)
       if (!pedido) return
@@ -513,12 +490,14 @@ export const useLegacyStore = defineStore('legacy', {
       this.ignorarPedido(odsId)
     },
 
+    // Ignorar: o pedido desaparece, sem mais efeitos
     ignorarPedido(odsId) {
       this.pedidosAjuda = this.pedidosAjuda.filter((pedido) => pedido.odsId !== odsId)
     },
 
-    // ---------- Dois cards (ST02) ----------
+    // ---------- 6. Dois cards (ST02) ----------
 
+    // Prepara os dois cards: continuar o tema dominante ou explorar outro ODS
     gerarCards() {
       const catalogo = useCatalogoStore()
       const elegiveis = this.atividadesElegiveis
@@ -551,6 +530,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.cardsEscolha = { continuar: continuar.id, explorar: explorar.id }
     },
 
+    // Guarda a escolha (conta para o legado) e junta a atividade à lista
     escolherCard(tipo) {
       if (this.cardsEscolha === null) return
       this.historicoEscolhas[tipo]++
@@ -559,8 +539,9 @@ export const useLegacyStore = defineStore('legacy', {
       this.atualizarTitulo()
     },
 
-    // ---------- Título (ST08) ----------
+    // ---------- 7. Título (ST08) ----------
 
+    // O título vem do ODS dominante e ganha um qualificativo com o padrão das escolhas
     atualizarTitulo() {
       const tema = this.temaDominante
       if (tema === null) return
@@ -595,8 +576,9 @@ export const useLegacyStore = defineStore('legacy', {
       this.tituloAtual = titulo
     },
 
-    // ---------- Sugestão do dia (ST03) ----------
+    // ---------- 8. Sugestão do dia (ST03) ----------
 
+    // Escolhe uma atividade ao acaso, de preferência nas áreas de interesse
     gerarSugestao() {
       const elegiveis = this.atividadesElegiveis.filter((atividade) => atividade.id !== this.sugestaoDiaria)
 
@@ -615,6 +597,7 @@ export const useLegacyStore = defineStore('legacy', {
       }
     },
 
+    // Trocar a sugestão custa IP
     trocarSugestao() {
       this.verificarGasto('troca')
       this.gastarIP('troca')
@@ -622,12 +605,14 @@ export const useLegacyStore = defineStore('legacy', {
       this.gerarSugestao()
     },
 
+    // Guardar a sugestão na lista
     aceitarSugestao() {
-      return this.adicionarAtividade(this.sugestaoDiaria, 'sugestao')
+      this.adicionarAtividade(this.sugestaoDiaria, 'sugestao')
     },
 
-    // ---------- Sorteio (ST10) ----------
+    // ---------- 9. Sorteio (ST10) ----------
 
+    // Sorteia um ODS e depois uma atividade dele, só entre as que cabem nas preferências
     sortearAtividade() {
       // Ainda há um sorteio por decidir
       if (this.sorteioAtual !== null) return
@@ -652,20 +637,22 @@ export const useLegacyStore = defineStore('legacy', {
       this.sorteioAtual = { atividadeId: atividade.id, odsId: odsId }
     },
 
+    // Guardar a atividade sorteada na lista
     guardarSorteio() {
       if (this.sorteioAtual === null) return
       this.adicionarAtividade(this.sorteioAtual.atividadeId, 'sorteio')
       this.sorteioAtual = null
     },
 
-    // Os IP gastos perdem-se
+    // Rejeitar: os IP gastos perdem-se
     rejeitarSorteio() {
       this.sorteioAtual = null
     },
 
-    // ---------- Validação das provas ----------
+    // ---------- 10. Validação das provas ----------
 
-    // Votos de outros utilizadores nas minhas provas (simulados no protótipo)
+    // Votos de outras pessoas nas minhas provas (simulados no protótipo)
+    // 3 "sim": validada e +5 IP (ST15); 3 "não": rejeitada (ST11)
     votarProva(provaId, voto) {
       const prova = this.provas.find((prova) => prova.id === provaId)
       if (!prova || prova.estado !== 'a_espera') return
@@ -700,7 +687,7 @@ export const useLegacyStore = defineStore('legacy', {
       prova.ip = 2
     },
 
-    // Sem três votos em 14 dias, a prova fica não validada e mantém os IP
+    // ST16: sem três votos em 14 dias, a prova fica não validada e mantém os IP
     expirarProvas() {
       for (const prova of this.provas) {
         if (prova.estado === 'a_espera' && diasEntre(prova.data, this.hoje) >= 14) {
@@ -724,18 +711,21 @@ export const useLegacyStore = defineStore('legacy', {
       this.usosHoje.validacoes++
     },
 
-    // ---------- Eventos (ST09) ----------
+    // ---------- 11. Eventos (ST09) ----------
 
+    // Inscrição num evento
     inscreverEvento(eventoId) {
       if (!this.eventosInscritos.includes(eventoId)) {
         this.eventosInscritos.push(eventoId)
       }
     },
 
+    // Cancelar a inscrição
     cancelarInscricao(eventoId) {
       this.eventosInscritos = this.eventosInscritos.filter((id) => id !== eventoId)
     },
 
+    // Presença com o código do organizador: o ODS acende e ganha-se IP
     participarEvento(codigo) {
       const catalogo = useCatalogoStore()
       const evento = catalogo.eventos.find((evento) => evento.codigo === codigo.trim().toUpperCase())
@@ -763,7 +753,7 @@ export const useLegacyStore = defineStore('legacy', {
       return evento
     },
 
-    // ---------- Avisos ----------
+    // ---------- 12. Avisos (janelas com novo título, ODS apagado, etc.) ----------
 
     adicionarAviso(titulo, texto) {
       this.avisos.push({ id: this.proximoId, titulo: titulo, texto: texto })
@@ -778,8 +768,9 @@ export const useLegacyStore = defineStore('legacy', {
       this.avisos = []
     },
 
-    // ---------- Cartas do "eu de 2030" ----------
+    // ---------- 13. Cartas do "eu de 2030" ----------
 
+    // Guarda uma carta nova em cartasRecebidas
     guardarCarta(tipo, titulo, paragrafos, passoAtividadeId, legado) {
       this.cartasRecebidas.push({
         id: this.proximoId,
@@ -846,6 +837,7 @@ export const useLegacyStore = defineStore('legacy', {
       return { atividades: feitas.length, ods: odsDiferentes.length }
     },
 
+    // ST01: primeira carta, no fim do onboarding
     gerarCartaBoasVindas() {
       const titulos = this.atividadesPorFazer.map((item) => item.titulo)
       const paragrafos = [
@@ -865,6 +857,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.guardarCarta('boas_vindas', 'Uma carta de 2030', paragrafos, passoId, null)
     },
 
+    // ST12: carta mensal (dia 1 de cada mês)
     gerarCarta(mes) {
       const catalogo = useCatalogoStore()
       const resumo = this.resumoPeriodo(mes)
@@ -928,6 +921,7 @@ export const useLegacyStore = defineStore('legacy', {
       return { legado: legado, texto: texto }
     },
 
+    // ST13: carta de dezembro, que chega a 1 de janeiro e revela o legado
     gerarCartaDezembro(ano) {
       const catalogo = useCatalogoStore()
       const resumo = this.resumoPeriodo(String(ano))
@@ -956,6 +950,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.guardarCarta('dezembro', 'Carta de dezembro de ' + ano, paragrafos, passoId, fecho.legado)
     },
 
+    // ST14: carta final, a 31/12/2030
     gerarCartaFinal() {
       const catalogo = useCatalogoStore()
       const fecho = this.fecharTemporada(2030)
@@ -989,6 +984,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.guardarCarta('final', 'A carta final', paragrafos, null, fecho.legado)
     },
 
+    // Abrir a carta conta como leitura
     abrirCarta(cartaId) {
       const carta = this.cartasRecebidas.find((carta) => carta.id === cartaId)
       if (carta) carta.lida = true
@@ -997,12 +993,12 @@ export const useLegacyStore = defineStore('legacy', {
     // Escolher a atividade proposta na carta conta como envolvimento
     registarEnvolvimentoCarta(cartaId) {
       const carta = this.cartasRecebidas.find((carta) => carta.id === cartaId)
-      if (!carta || carta.passoAtividadeId === null) return false
+      if (!carta || carta.passoAtividadeId === null) return
       this.adicionarAtividade(carta.passoAtividadeId, 'carta')
       carta.envolvimento = true
-      return true
     },
   },
 
+  // Guarda o estado no localStorage (pinia-plugin-persistedstate)
   persist: true,
 })

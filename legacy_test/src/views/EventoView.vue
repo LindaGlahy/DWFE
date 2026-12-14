@@ -1,4 +1,5 @@
 <template>
+  <!-- Página de um evento: informações, mapa, inscrição e presença -->
   <section v-if="evento">
     <RouterLink :to="{ name: 'eventos' }">← Eventos</RouterLink>
 
@@ -26,6 +27,7 @@
       </div>
     </div>
 
+    <!-- Mapa com o local do evento -->
     <h2>Local</h2>
     <MapaEventos :eventos="[evento]" />
     <a :href="linkMapa" target="_blank">Abrir no OpenStreetMap</a>
@@ -62,15 +64,18 @@ export default {
     }
   },
   computed: {
+    // Evento escolhido no endereço (/eventos/:id)
     evento() {
       return this.catalogo.eventos.find((evento) => evento.id === Number(this.$route.params.id))
     },
     ods() {
       return this.catalogo.procurarODS(this.evento.odsId)
     },
+    // Já estou inscrito neste evento?
     inscrito() {
       return this.legacy.eventosInscritos.includes(this.evento.id)
     },
+    // Link para ver o local no site do OpenStreetMap
     linkMapa() {
       return 'https://www.openstreetmap.org/?mlat=' + this.evento.lat + '&mlon=' + this.evento.lng + '#map=17/' + this.evento.lat + '/' + this.evento.lng
     },
@@ -79,6 +84,7 @@ export default {
     formatarData(data) {
       return formatarData(data)
     },
+    // Inscrever e cancelar a inscrição
     inscrever() {
       this.legacy.inscreverEvento(this.evento.id)
       this.notificacoes.sucesso('Inscreveste-te em "' + this.evento.titulo + '". Vais encontrá-lo em Eventos.')
@@ -87,6 +93,7 @@ export default {
       this.legacy.cancelarInscricao(this.evento.id)
       this.notificacoes.sucesso('Inscrição cancelada.')
     },
+    // O código tem de ser o deste evento
     registarPresenca() {
       if (this.codigo.trim().toUpperCase() !== this.evento.codigo) {
         this.notificacoes.erro('Este código não é deste evento. Confirma com o organizador.')

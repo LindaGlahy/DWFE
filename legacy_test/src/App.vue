@@ -1,7 +1,10 @@
 <template>
+  <!-- App: barra lateral, conteúdo da página, botão + e janelas (cards, avisos e notificações) -->
+  <!-- Erro ao carregar os dados -->
   <p v-if="erro" class="erro">{{ erro }}</p>
   <p v-else-if="!catalogo.carregado" class="a-carregar">A carregar...</p>
   <template v-else>
+    <!-- Barra lateral, topo e página atual -->
     <BarraLateral v-if="legacy.onboardingFeito" />
     <div :class="{ conteudo: legacy.onboardingFeito }">
       <SimuladorData v-if="legacy.onboardingFeito" />
@@ -9,6 +12,7 @@
         <RouterView />
       </main>
     </div>
+    <!-- Botão + e janelas por cima da página -->
     <BotaoAcoes v-if="legacy.onboardingFeito" />
     <CardsEscolha />
     <AvisoStorylet />

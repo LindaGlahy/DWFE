@@ -1,4 +1,5 @@
 <template>
+  <!-- Página Registar ação: fotografia, visibilidade e IP -->
   <section>
     <RouterLink :to="{ name: 'atividades' }">← Atividades</RouterLink>
 
@@ -57,7 +58,8 @@
 <script>
 import OdsIcone from '../components/OdsIcone.vue'
 import { useCatalogoStore } from '../stores/catalogo'
-import { useLegacyStore, calcularIP, LIMITES } from '../stores/legacy'
+import { useLegacyStore } from '../stores/legacy'
+import { calcularIP, LIMITES } from '../utils/regras'
 import { useNotificacoesStore } from '../stores/notificacoes'
 
 export default {
@@ -74,6 +76,7 @@ export default {
     }
   },
   computed: {
+    // Atividade da lista escolhida no endereço (/atividades/:id/registar)
     item() {
       return this.legacy.listaAtividades.find((item) => item.id === Number(this.$route.params.id))
     },
@@ -93,6 +96,7 @@ export default {
         this.fotografia = evento.target.files[0].name
       }
     },
+    // Regista a ação na store e mostra o resultado
     registar() {
       try {
         this.resultado = this.legacy.registarAcao(this.item.id, this.visibilidade, this.fotografia)

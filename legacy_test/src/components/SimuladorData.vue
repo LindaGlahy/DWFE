@@ -18,6 +18,7 @@
 </template>
 
 <script>
+// Topo da página: saldo de IP e simulador de data
 import { useLegacyStore } from '../stores/legacy'
 import { useNotificacoesStore } from '../stores/notificacoes'
 import { formatarData } from '../utils/datas'
@@ -33,14 +34,17 @@ export default {
     formatarData(data) {
       return formatarData(data)
     },
+    // Avança alguns dias
     avancar(dias) {
       this.legacy.avancarDias(dias)
       this.notificacoes.sucesso('Hoje é ' + formatarData(this.legacy.hoje) + '.')
     },
+    // Avança até uma data
     irPara(data) {
       this.legacy.irParaData(data)
       this.notificacoes.sucesso('Hoje é ' + formatarData(this.legacy.hoje) + '.')
     },
+    // Avança até ao dia 1 do mês seguinte (dia das cartas)
     irParaDia1() {
       let ano = Number(this.legacy.hoje.slice(0, 4))
       let mes = Number(this.legacy.hoje.slice(5, 7)) + 1
@@ -52,6 +56,7 @@ export default {
       if (mes < 10) textoMes = '0' + mes
       this.irPara(ano + '-' + textoMes + '-01')
     },
+    // Avança até 1 de janeiro (carta de dezembro e legado)
     irParaAnoNovo() {
       const ano = Number(this.legacy.hoje.slice(0, 4)) + 1
       this.irPara(ano + '-01-01')
