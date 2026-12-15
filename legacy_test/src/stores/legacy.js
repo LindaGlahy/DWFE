@@ -113,6 +113,24 @@ export const useLegacyStore = defineStore('legacy', {
       return melhor
     },
 
+    // Os ODS com mais atividades concluídas no ano (até 3), do que tem mais para o que tem menos (carta de dezembro).
+    // Num empate fica primeiro o ODS com o número mais baixo (o for...in percorre os números por ordem).
+    odsMaisPraticados: (state) => (ano) => {
+      const contagem = {}
+      for (const item of state.listaAtividades) {
+        if (item.estado === 'concluida' && item.dataConclusao.slice(0, 4) === String(ano)) {
+          if (!contagem[item.odsId]) contagem[item.odsId] = 0
+          contagem[item.odsId]++
+        }
+      }
+      const lista = []
+      for (const odsId in contagem) {
+        lista.push({ odsId: Number(odsId), vezes: contagem[odsId] })
+      }
+      lista.sort((a, b) => b.vezes - a.vezes)
+      return lista.slice(0, 3)
+    },
+
     // Legado da temporada a partir da percentagem de escolhas de explorar
     padraoLegado: (state) => {
       const total = state.historicoEscolhas.continuar + state.historicoEscolhas.explorar
@@ -1008,17 +1026,27 @@ export const useLegacyStore = defineStore('legacy', {
     },
 
     // ST13: carta de dezembro, que chega a 1 de janeiro e revela o legado
+    // Não é um relatório: dá os parabéns com a contagem do ano e os ODS mais praticados
     gerarCartaDezembro(ano) {
       const catalogo = useCatalogoStore()
       const resumo = this.resumoPeriodo(String(ano))
-      const paragrafos = [
-        'Olá, ' + this.nome + '.',
-        'Chegou ao fim a temporada de ' + ano + '. Este ano concluíste ' + resumo.atividades +
-          ' atividade(s), em ' + resumo.ods + ' ODS diferente(s).',
-      ]
-      const odsDoAno = this.odsDoMes(String(ano))
-      if (odsDoAno !== null) {
-        paragrafos.push(catalogo.procurarODS(odsDoAno).frase)
+      const paragrafos = ['Olá, ' + this.nome + '.']
+      if (resumo.atividades === 0) {
+        paragrafos.push('Chegou ao fim a temporada de ' + ano + '. Este ano foi mais calmo por aí. Não faz mal: daqui de 2030 sei que voltas sempre.')
+      } else {
+        paragrafos.push(
+          'Parabéns! Chegou ao fim a temporada de ' + ano + ' e concluíste ' + resumo.atividades +
+            ' atividade(s), em ' + resumo.ods + ' ODS diferente(s). Fizeste a diferença.',
+        )
+        const maisPraticados = this.odsMaisPraticados(ano)
+        const nomes = maisPraticados.map((item) => 'ODS ' + item.odsId + ' (' + catalogo.procurarODS(item.odsId).nome + ')')
+        if (nomes.length === 1) {
+          paragrafos.push('O ODS que mais praticaste foi o ' + nomes[0] + '.')
+        } else {
+          paragrafos.push('Os ODS que mais praticaste foram: ' + nomes.join(', ') + '.')
+        }
+        // Frase do ODS mais praticado
+        paragrafos.push(catalogo.procurarODS(maisPraticados[0].odsId).frase)
       }
 
       const fecho = this.fecharTemporada(ano)

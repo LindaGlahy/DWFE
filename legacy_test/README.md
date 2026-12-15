@@ -22,7 +22,7 @@ npm run test:unit  # testes com Vitest
 - Validação das provas pela comunidade
 - Eventos com página própria (data, local, organizador), inscrição e presença confirmada com o código do organizador
 - Mapa dos eventos com [Leaflet](https://leafletjs.com/) e [OpenStreetMap](https://www.openstreetmap.org/), com um pin do ODS de cada evento
-- Cartas mensais do "eu de 2030", carta de dezembro com o legado e carta final
+- Cartas mensais do "eu de 2030", carta de dezembro (parabéns com as atividades do ano, os ODS mais praticados e o legado) e carta final
 
 ## Contas e conta de teste
 

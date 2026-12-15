@@ -730,7 +730,44 @@ describe('Legacy', () => {
     expect(legacy.atividadesConcluidas.length).toBe(2)
     legacy.irParaData('2027-01-01')
     const carta = legacy.cartasRecebidas.find((c) => c.tipo === 'dezembro')
-    expect(carta.paragrafos.join(' ')).toContain('Este ano concluíste 2 atividade(s), em 2 ODS diferente(s).')
+    expect(carta.paragrafos.join(' ')).toContain('concluíste 2 atividade(s), em 2 ODS diferente(s). Fizeste a diferença.')
+  })
+
+  it('A carta de dezembro dá os parabéns e diz os ODS mais praticados do ano', () => {
+    const catalogo = useCatalogoStore()
+    const legacy = preparar()
+    legacy.hoje = '2026-03-01'
+    legacy.inicioHistorico = '2026-03-01'
+    // ODS 6 três vezes, ODS 13 duas vezes, ODS 4 e ODS 1 uma vez (no empate, fica o ODS 1, que tem o número mais baixo)
+    fazerAtividade(legacy, 6, 'privada', '')
+    fazerAtividade(legacy, 13, 'privada', '')
+    fazerAtividade(legacy, 6, 'privada', '')
+    fazerAtividade(legacy, 4, 'privada', '')
+    legacy.irParaData('2026-04-01')
+    fazerAtividade(legacy, 13, 'privada', '')
+    fazerAtividade(legacy, 6, 'privada', '')
+    fazerAtividade(legacy, 1, 'privada', '')
+    expect(legacy.odsMaisPraticados(2026)).toEqual([
+      { odsId: 6, vezes: 3 },
+      { odsId: 13, vezes: 2 },
+      { odsId: 1, vezes: 1 },
+    ])
+    legacy.irParaData('2027-01-01')
+    const texto = legacy.cartasRecebidas.find((c) => c.tipo === 'dezembro').paragrafos.join(' ')
+    expect(texto).toContain('Parabéns!')
+    expect(texto).toContain('concluíste 7 atividade(s), em 4 ODS diferente(s).')
+    expect(texto).toContain('Os ODS que mais praticaste foram: ODS 6 (' + catalogo.procurarODS(6).nome + '), ODS 13 (')
+    expect(texto).toContain(catalogo.procurarODS(6).frase)
+    // Um ano com um só ODS
+    fazerAtividade(legacy, 2, 'privada', '')
+    legacy.irParaData('2028-01-01')
+    const umODS = legacy.cartasRecebidas.find((c) => c.titulo === 'Carta de dezembro de 2027').paragrafos.join(' ')
+    expect(umODS).toContain('O ODS que mais praticaste foi o ODS 2 (' + catalogo.procurarODS(2).nome + ').')
+    // Um ano sem atividades não tem parabéns
+    legacy.irParaData('2029-01-01')
+    const calma = legacy.cartasRecebidas.find((c) => c.titulo === 'Carta de dezembro de 2028').paragrafos.join(' ')
+    expect(calma).not.toContain('Parabéns')
+    expect(calma).toContain('Este ano foi mais calmo')
   })
 
   it('Perfil: email da conta, terminar sessão e modo de cores', async () => {
