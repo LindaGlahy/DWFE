@@ -6,7 +6,7 @@
       <RouterLink class="botao" :to="{ name: 'sorteio' }" @click="menuAberto = false">Sortear atividade ({{ custos.sorteio }} IP)</RouterLink>
       <RouterLink class="botao" :to="{ name: 'eventos' }" @click="menuAberto = false">Código de evento</RouterLink>
       <!-- Só para a conta de teste: avança o tempo para se verem os prazos e as cartas -->
-      <button v-if="contaTeste" class="teste" @click="avancarTempo">Avançar {{ diasAvanco }} dias</button>
+      <button v-if="legacy.tempoSimulado" class="teste" @click="avancarTempo">Avançar {{ diasAvanco }} dias</button>
     </div>
     <button
       class="mais"
@@ -28,9 +28,6 @@ import { useNotificacoesStore } from '../stores/notificacoes'
 import { formatarData } from '../utils/datas'
 
 export default {
-  props: {
-    contaTeste: { type: Boolean, default: false },
-  },
   data() {
     return {
       // O menu começa fechado
@@ -43,11 +40,15 @@ export default {
     }
   },
   methods: {
-    // Avança a data da aplicação (só a conta de teste vê este botão)
+    // ⚠ Especial: avança a data do jogo (só a conta de teste vê este botão)
     avancarTempo() {
-      this.legacy.avancarDias(this.diasAvanco)
       this.menuAberto = false
-      this.notificacoes.sucesso('Avançaste ' + this.diasAvanco + ' dias. Hoje é ' + formatarData(this.legacy.hoje) + '.')
+      try {
+        this.legacy.avancarTempoTeste(this.diasAvanco)
+        this.notificacoes.sucesso('Avançaste ' + this.diasAvanco + ' dias. Hoje é ' + formatarData(this.legacy.hoje) + '.')
+      } catch (erro) {
+        this.notificacoes.erro(erro.message)
+      }
     },
   },
 }
@@ -80,7 +81,7 @@ export default {
 /* Botão da conta de teste: outra cor, para não se confundir com as ações do jogo */
 .menu .teste {
   background: var(--ip);
-  color: var(--texto);
+  color: var(--escuro);
 }
 
 .menu .teste:hover {

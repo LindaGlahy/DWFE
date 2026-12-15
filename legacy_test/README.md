@@ -29,13 +29,15 @@ npm run test:unit  # testes com Vitest
 - Para usar a app, cria uma conta (email e palavra-passe) ou entra com uma que já tenhas.
 - A palavra-passe precisa de pelo menos 8 caracteres, uma letra maiúscula, uma minúscula, um número e um carácter especial.
 - No protótipo, as contas ficam guardadas no próprio navegador (`localStorage`), sem servidor. Não uses uma palavra-passe verdadeira.
-- A sessão dura enquanto o separador estiver aberto (`sessionStorage`). Durante o onboarding ainda não há botão para terminar a sessão.
+- A sessão dura enquanto o separador estiver aberto (`sessionStorage`). O email da conta e o botão "Terminar sessão" estão no Perfil (durante o onboarding ainda não há este botão).
 - Para ver as regras que dependem do tempo (os prazos dos ODS e as cartas), entra com a **conta de teste**:
   - email: `test@email.com`
   - palavra-passe: `Test@123`
 
-  No menu do botão +, aparece "Avançar 30 dias". As outras contas não têm este botão.
-- Há um só jogo por navegador: todas as contas do mesmo navegador veem o mesmo progresso e a mesma data.
+  No menu do botão +, aparece "Avançar 30 dias", e o topo mostra a data em que o jogo está. A data da conta de teste só muda com este botão (ou quando a data real a ultrapassa).
+- Cada conta tem o seu jogo, guardado no navegador (`localStorage['legacy-jogo-<id>']`). As outras contas não têm o botão e seguem a data real.
+- Um jogo feito antes de haver contas fica com a primeira conta normal que entrar. Se a primeira a entrar for a conta de teste, ou se a data desse jogo estiver no futuro, esse jogo é apagado.
+- Usa cada conta num só separador de cada vez: com a mesma conta aberta em dois separadores, o último a mudar alguma coisa grava por cima do outro.
 
 ## Estrutura
 

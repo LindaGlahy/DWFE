@@ -3,6 +3,7 @@
   --fundo: #fcfcfa;
   --superficie: #ffffff;
   --branco: #ffffff; /* o branco fixo, sobre cores fortes; a superfície pode mudar */
+  --escuro: #0f182b; /* o escuro fixo, sobre cores claras (amarelo dos IP); o texto pode mudar */
   --subtil: #eaeff7;
   --texto: #0f182b;
   --texto-secundario: #4d586e;

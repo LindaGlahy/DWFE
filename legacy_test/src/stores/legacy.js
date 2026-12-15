@@ -1,6 +1,7 @@
 // Store principal do Legacy: estado do jogo (variáveis da secção 7.2 do GDD)
 //
 // Índice das ações:
+//   0. Conta (jogo de cada conta e, ⚠ especial, o tempo simulado da conta de teste)
 //   1. Onboarding          6. Dois cards (ST02)        11. Eventos (ST09)
 //   2. Tempo (dias)        7. Título (ST08)            12. Avisos
 //   3. IP                  8. Sugestão do dia (ST03)   13. Cartas do "eu de 2030" (ST01, ST12 a ST14)
@@ -10,11 +11,20 @@
 import { defineStore } from 'pinia'
 import { useCatalogoStore } from './catalogo'
 import { hojeReal, somarDias, diasEntre, nomeMes } from '../utils/datas'
+import { obterJogo } from '../services/contas'
 import { CUSTOS, LIMITES, MAX_BRILHAR, FIM_AGENDA, ATIVIDADES_INICIAIS, MAX_SUGESTOES_INICIAIS, MINUTOS_POR_TEMPO, calcularIP, pilarDoODS, escolherAoAcaso } from '../utils/regras'
 import { NOMES_PILARES } from '../utils/textos'
 
 export const useLegacyStore = defineStore('legacy', {
   state: () => ({
+    // Conta dona deste jogo (cada conta tem o seu jogo; ver a ação trocarConta)
+    idConta: null,
+
+    // ⚠ ESPECIAL E EXTRAORDINÁRIO: tempo simulado da conta de teste (test@email.com)
+    // Só o jogo da conta de teste pode avançar o tempo (botão "Avançar 30 dias" no menu do +).
+    // Em todas as outras contas fica false, e a data acerta com a data real ao abrir a app.
+    tempoSimulado: false,
+
     // Utilizador e data
     nome: '',
     onboardingFeito: false,
@@ -200,6 +210,38 @@ export const useLegacyStore = defineStore('legacy', {
   },
 
   actions: {
+    // ---------- 0. Conta ----------
+
+    // Cada conta tem o seu jogo: carrega o jogo desta conta.
+    // O jogo de cada conta é guardado sempre que muda, pelo watch em main.js (como na Ficha 10).
+    trocarConta(idConta, contaTeste) {
+      if (this.idConta === idConta) return
+      const guardado = obterJogo(idConta)
+      // Um jogo sem dono (criado antes de haver contas) fica para a primeira conta normal que entrar,
+      // se ela ainda não tiver jogo guardado; nunca fica para a conta de teste, nem com uma data no futuro
+      const ficaComOJogo = this.idConta === null && guardado === null && !contaTeste && this.hoje <= hojeReal()
+      if (!ficaComOJogo) {
+        this.$reset()
+        if (guardado !== null) {
+          // Copia cada campo do jogo guardado para a store
+          for (const chave in guardado) {
+            this[chave] = guardado[chave]
+          }
+        }
+      }
+      this.idConta = idConta
+      // ⚠ ESPECIAL E EXTRAORDINÁRIO: só a conta de teste tem o tempo simulado
+      this.tempoSimulado = contaTeste
+    },
+
+    // ⚠ ESPECIAL E EXTRAORDINÁRIO: avança o tempo só no jogo da conta de teste
+    avancarTempoTeste(dias) {
+      if (!this.tempoSimulado) {
+        throw new Error('Só a conta de teste pode avançar o tempo.')
+      }
+      this.avancarDias(dias)
+    },
+
     // ---------- 1. Onboarding ----------
 
     definirTempoDisponivel(escalao) {
@@ -242,9 +284,13 @@ export const useLegacyStore = defineStore('legacy', {
       this.gerarSugestao()
     },
 
-    // Apaga tudo e volta ao início
+    // Apaga o jogo desta conta e volta ao início (a conta e o tempo simulado ficam)
     recomecar() {
+      const idConta = this.idConta
+      const tempoSimulado = this.tempoSimulado
       this.$reset()
+      this.idConta = idConta
+      this.tempoSimulado = tempoSimulado
     },
 
     // ---------- 2. Tempo (dias) ----------
@@ -259,7 +305,7 @@ export const useLegacyStore = defineStore('legacy', {
       this.atualizarEstadosODS()
     },
 
-    // Avança n dias (simulador de data)
+    // Avança n dias (ao abrir a app, até hoje; na conta de teste, pelo avancarTempoTeste)
     avancarDias(n) {
       for (let i = 0; i < n; i++) {
         this.hoje = somarDias(this.hoje, 1)

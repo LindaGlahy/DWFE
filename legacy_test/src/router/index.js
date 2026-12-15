@@ -18,7 +18,7 @@ import NaoEncontradoView from '../views/NaoEncontradoView.vue'
 import EntrarView from '../views/EntrarView.vue'
 import CriarContaView from '../views/CriarContaView.vue'
 import { useLegacyStore } from '../stores/legacy'
-import { obterContaSessao } from '../services/contas'
+import { eContaTeste, obterContaSessao } from '../services/contas'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -61,6 +61,8 @@ router.beforeEach((to) => {
   }
   // Sem sessão (nas páginas Entrar e Criar conta), não há mais nada a verificar
   if (conta === null) return
+  // Cada conta tem o seu jogo (só o da conta de teste tem o tempo simulado)
+  legacy.trocarConta(conta.id, eContaTeste(conta))
   // Sem onboarding, todas as páginas levam ao onboarding
   if (!legacy.onboardingFeito && to.name !== 'onboarding') {
     return { name: 'onboarding' }

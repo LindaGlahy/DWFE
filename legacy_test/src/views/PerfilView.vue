@@ -54,6 +54,11 @@
 
     <button class="secundario" @click="recomecar">Recomeçar do zero</button>
 
+    <!-- Conta da sessão -->
+    <h2>A tua conta</h2>
+    <p v-if="conta !== null" class="secundario-texto">Email: {{ conta.email }}</p>
+    <button class="secundario" @click="sair">Terminar sessão</button>
+
     <!-- Painel lateral do ODS escolhido (rota filha /perfil/ods/:id) -->
     <RouterView />
   </section>
@@ -66,6 +71,7 @@ import { useCatalogoStore } from '../stores/catalogo'
 import { useLegacyStore } from '../stores/legacy'
 import { MAX_BRILHAR } from '../utils/regras'
 import { formatarData } from '../utils/datas'
+import { obterContaSessao, terminarSessao } from '../services/contas'
 import { NOMES_PILARES, NOMES_ESTADOS_ODS, NOMES_TEMPO, NOMES_PREFERENCIAS } from '../utils/textos'
 
 export default {
@@ -77,6 +83,7 @@ export default {
       maxBrilhar: MAX_BRILHAR,
       nomesEstados: NOMES_ESTADOS_ODS,
       nomesTempo: NOMES_TEMPO,
+      conta: obterContaSessao(), // o perfil só abre com a sessão iniciada
     }
   },
   computed: {
@@ -98,9 +105,14 @@ export default {
     formatarData(data) {
       return formatarData(data)
     },
-    // Apaga tudo e volta ao onboarding
+    // Termina a sessão e volta à página Entrar
+    sair() {
+      terminarSessao()
+      this.$router.push({ name: 'entrar' })
+    },
+    // Apaga o jogo desta conta e volta ao onboarding
     recomecar() {
-      if (confirm('Queres mesmo apagar tudo e recomeçar?')) {
+      if (confirm('Queres mesmo apagar o teu jogo e recomeçar?')) {
         this.legacy.recomecar()
         this.$router.push({ name: 'onboarding' })
       }

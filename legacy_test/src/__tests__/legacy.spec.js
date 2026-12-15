@@ -21,6 +21,7 @@ import {
   iniciarSessao,
   obterContaSessao,
   palavraPasseValida,
+  guardarJogo,
   prepararContas,
   procurarConta,
   regrasPalavraPasse,
@@ -607,16 +608,25 @@ describe('Legacy', () => {
     await router.push('/criar-conta')
     expect(router.currentRoute.value.name).toBe('criarConta')
 
-    // Com sessão: Entrar e Criar conta levam ao início, e as outras páginas abrem
-    iniciarSessao(1)
+    // Com sessão (conta normal): Entrar e Criar conta levam ao início, e as outras páginas abrem
+    const nova = criarConta('linda@exemplo.pt', 'Legacy#2030')
+    iniciarSessao(nova.id)
     await router.push('/entrar')
     expect(router.currentRoute.value.name).toBe('inicio')
     await router.push('/perfil')
     expect(router.currentRoute.value.name).toBe('perfil')
+    expect(legacy.idConta).toBe(nova.id)
+    expect(legacy.nome).toBe('Linda') // o jogo de antes das contas ficou com esta conta
+    expect(legacy.tempoSimulado).toBe(false)
 
-    // Sem onboarding, tudo leva ao onboarding
-    legacy.onboardingFeito = false
+    // Ao mudar para a conta de teste, a guarda troca de jogo
+    iniciarSessao(1)
     await router.push('/atividades')
+    expect(legacy.idConta).toBe(1)
+    expect(legacy.tempoSimulado).toBe(true)
+    expect(legacy.nome).toBe('')
+
+    // Sem onboarding (o jogo da conta de teste está vazio), tudo leva ao onboarding
     expect(router.currentRoute.value.name).toBe('onboarding')
     terminarSessao()
   })
@@ -630,12 +640,95 @@ describe('Legacy', () => {
     await wrapper.find('button.mais').trigger('click')
     expect(wrapper.find('button.teste').exists()).toBe(false)
 
-    // Conta de teste: o botão avança a data
-    wrapper = mount(BotaoAcoes, { props: { contaTeste: true }, global: opcoes.global })
+    // Conta de teste (tempo simulado): o botão avança a data
+    legacy.trocarConta(1, true)
+    legacy.concluirOnboarding({ nome: 'Teste', tempo: '', areas: [], preferencias: [], atividades: [1, 4, 16] })
+    legacy.hoje = '2026-12-14'
+    wrapper = mount(BotaoAcoes, opcoes)
     await wrapper.find('button.mais').trigger('click')
     expect(wrapper.find('button.teste').text()).toBe('Avançar ' + DIAS_AVANCO_TESTE + ' dias')
     await wrapper.find('button.teste').trigger('click')
     expect(legacy.hoje).toBe('2027-01-13')
+  })
+
+  it('Cada conta tem o seu jogo, e só a conta de teste avança o tempo', () => {
+    localStorage.clear()
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const legacy = preparar()
+    // Faz o mesmo que o watch de main.js: guarda o jogo ativo na chave da conta
+    const guardar = () => guardarJogo(pinia.state.value.legacy)
+    // O jogo que já existia passa a ser da primeira conta normal que entra
+    legacy.trocarConta(2, false)
+    expect(legacy.nome).toBe('Linda')
+    expect(legacy.tempoSimulado).toBe(false)
+    expect(() => legacy.avancarTempoTeste(30)).toThrow('Só a conta de teste pode avançar o tempo.')
+    expect(legacy.hoje).toBe('2026-12-14')
+    guardar()
+
+    // A conta de teste começa com um jogo novo, e só ela avança o tempo
+    legacy.trocarConta(1, true)
+    expect(legacy.onboardingFeito).toBe(false)
+    expect(legacy.nome).toBe('')
+    expect(legacy.tempoSimulado).toBe(true)
+    legacy.concluirOnboarding({ nome: 'Teste', tempo: '', areas: [], preferencias: [], atividades: [1, 4, 16] })
+    legacy.hoje = '2026-12-14'
+    legacy.avancarTempoTeste(30)
+    expect(legacy.hoje).toBe('2027-01-13')
+    guardar()
+
+    // Ao voltar à primeira conta, o jogo dela está como estava
+    legacy.trocarConta(2, false)
+    expect(legacy.nome).toBe('Linda')
+    expect(legacy.hoje).toBe('2026-12-14')
+    expect(legacy.tempoSimulado).toBe(false)
+
+    // E o da conta de teste também
+    guardar()
+    legacy.trocarConta(1, true)
+    expect(legacy.nome).toBe('Teste')
+    expect(legacy.hoje).toBe('2027-01-13')
+
+    // Recomeçar apaga o jogo, mas a conta e o tempo simulado ficam
+    legacy.recomecar()
+    expect(legacy.onboardingFeito).toBe(false)
+    expect(legacy.idConta).toBe(1)
+    expect(legacy.tempoSimulado).toBe(true)
+  })
+
+  it('Um jogo sem dono nunca vai para a conta de teste, nem com uma data no futuro', () => {
+    localStorage.clear()
+    let legacy = preparar()
+    legacy.trocarConta(1, true)
+    expect(legacy.onboardingFeito).toBe(false) // a conta de teste começa do zero
+
+    setActivePinia(createPinia())
+    legacy = preparar()
+    legacy.hoje = '2999-01-01' // jogo de antes das contas, com a data no futuro
+    legacy.trocarConta(2, false)
+    expect(legacy.onboardingFeito).toBe(false) // a conta normal começa do zero
+
+    // Um jogo vazio sem dono não tapa o jogo que a conta já tem guardado
+    guardarJogo({ idConta: 3, nome: 'Ana', onboardingFeito: true })
+    setActivePinia(createPinia())
+    legacy = useLegacyStore()
+    legacy.trocarConta(3, false)
+    expect(legacy.nome).toBe('Ana')
+    expect(legacy.onboardingFeito).toBe(true)
+  })
+
+  it('A carta de dezembro conta as atividades do ano, mesmo as que já saíram da lista', () => {
+    const legacy = preparar()
+    legacy.hoje = '2026-02-10'
+    legacy.inicioHistorico = '2026-02-10'
+    fazerAtividade(legacy, 1, 'privada', '')
+    legacy.irParaData('2026-11-01')
+    fazerAtividade(legacy, 2, 'privada', '')
+    // A de fevereiro tem mais de 30 dias (já não aparece na página Atividades), mas continua guardada
+    expect(legacy.atividadesConcluidas.length).toBe(2)
+    legacy.irParaData('2027-01-01')
+    const carta = legacy.cartasRecebidas.find((c) => c.tipo === 'dezembro')
+    expect(carta.paragrafos.join(' ')).toContain('Este ano concluíste 2 atividade(s), em 2 ODS diferente(s).')
   })
 
   it('OdsIcone mostra o estado como classe', () => {

@@ -1,31 +1,26 @@
 <template>
   <header class="topo">
     <span class="etiqueta etiqueta-ip saldo">{{ legacy.saldoIP }} IP</span>
-    <!-- Conta da sessão e saída -->
-    <span class="secundario-texto">{{ email }}</span>
-    <button class="secundario" @click="sair">Terminar sessão</button>
+    <!-- ⚠ Só na conta de teste: o dia em que o jogo está (o tempo pode ter sido avançado) -->
+    <span v-if="legacy.tempoSimulado" class="etiqueta">Conta de teste · Hoje: {{ formatarData(legacy.hoje) }}</span>
   </header>
 </template>
 
 <script>
-// Topo da página: saldo de IP, conta da sessão e botão para terminar a sessão
+// Topo da página: saldo de IP e, na conta de teste, a data do jogo
 import { useLegacyStore } from '../stores/legacy'
-import { terminarSessao } from '../services/contas'
+import { formatarData } from '../utils/datas'
 
 export default {
-  props: {
-    email: { type: String, required: true },
-  },
   data() {
     return {
       legacy: useLegacyStore(),
     }
   },
   methods: {
-    // Termina a sessão e volta à página Entrar
-    sair() {
-      terminarSessao()
-      this.$router.push({ name: 'entrar' })
+    // '2027-01-14' -> '14/01/2027'
+    formatarData(data) {
+      return formatarData(data)
     },
   },
 }

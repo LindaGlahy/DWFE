@@ -89,6 +89,18 @@ export function procurarConta(email, palavraPasse) {
   return obterContas().find((c) => c.email === email && c.palavraPasse === palavraPasse)
 }
 
+// Jogo de cada conta (localStorage['legacy-jogo-<id>']): guardado pelo watch em main.js
+export function guardarJogo(jogo) {
+  if (jogo.idConta !== null) {
+    localStorage.setItem('legacy-jogo-' + jogo.idConta, JSON.stringify(jogo))
+  }
+}
+
+// Jogo guardado de uma conta (null se ainda não tiver jogo)
+export function obterJogo(idConta) {
+  return JSON.parse(localStorage.getItem('legacy-jogo-' + idConta))
+}
+
 // Sessão: só guarda o id da conta, nunca a palavra-passe
 export function iniciarSessao(idConta) {
   sessionStorage.setItem('legacy-idConta', JSON.stringify(idConta))

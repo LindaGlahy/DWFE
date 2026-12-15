@@ -7,13 +7,13 @@
     <!-- Barra lateral, topo e página atual (a barra e o topo só aparecem com a sessão iniciada) -->
     <BarraLateral v-if="mostrarMenus" />
     <div :class="{ conteudo: mostrarMenus }">
-      <TopoPagina v-if="mostrarMenus" :email="conta.email" />
+      <TopoPagina v-if="mostrarMenus" />
       <main>
         <RouterView />
       </main>
     </div>
     <!-- Botão + e janelas por cima da página -->
-    <BotaoAcoes v-if="mostrarMenus" :contaTeste="contaTeste" />
+    <BotaoAcoes v-if="mostrarMenus" />
     <CardsEscolha v-if="conta !== null" />
     <AvisoStorylet v-if="conta !== null" />
   </template>
@@ -29,7 +29,7 @@ import AvisoStorylet from './components/AvisoStorylet.vue'
 import NotificacoesToast from './components/NotificacoesToast.vue'
 import { useCatalogoStore } from './stores/catalogo'
 import { useLegacyStore } from './stores/legacy'
-import { eContaTeste, obterContaSessao } from './services/contas'
+import { obterContaSessao } from './services/contas'
 
 export default {
   components: { TopoPagina, BarraLateral, BotaoAcoes, CardsEscolha, AvisoStorylet, NotificacoesToast },
@@ -45,10 +45,6 @@ export default {
     // A barra lateral, o topo e o botão + só aparecem com a sessão iniciada e o onboarding feito
     mostrarMenus() {
       return this.conta !== null && this.legacy.onboardingFeito
-    },
-    // Só a conta de teste pode avançar o tempo
-    contaTeste() {
-      return eContaTeste(this.conta)
     },
   },
   watch: {
