@@ -9,6 +9,23 @@ import { ATIVIDADES_INICIAIS, DIAS_CONCLUIDAS_VISIVEIS, LIMITES, MAX_SUGESTOES_I
 import OdsIcone from '../components/OdsIcone.vue'
 import RegistarAcaoView from '../views/RegistarAcaoView.vue'
 import AtividadesView from '../views/AtividadesView.vue'
+import CriarContaView from '../views/CriarContaView.vue'
+import EntrarView from '../views/EntrarView.vue'
+import BotaoAcoes from '../components/BotaoAcoes.vue'
+import router from '../router'
+import {
+  DIAS_AVANCO_TESTE,
+  EMAIL_TESTE,
+  criarConta,
+  eContaTeste,
+  iniciarSessao,
+  obterContaSessao,
+  palavraPasseValida,
+  prepararContas,
+  procurarConta,
+  regrasPalavraPasse,
+  terminarSessao,
+} from '../services/contas'
 import ods from '../../public/data/ods.json'
 import atividades from '../../public/data/atividades.json'
 import eventos from '../../public/data/eventos.json'
@@ -494,6 +511,131 @@ describe('Legacy', () => {
     expect(wrapper.text()).toContain('Concluídas nos últimos 30 dias (0)')
     expect(wrapper.text()).toContain('Não concluíste nenhuma atividade nos últimos')
     expect(legacy.atividadesConcluidas.length).toBe(2)
+  })
+
+  it('Palavra-passe: 8 caracteres, maiúscula, minúscula, número e carácter especial', () => {
+    expect(palavraPasseValida('Test@123')).toBe(true)
+    expect(palavraPasseValida('Ação#2030')).toBe(true)
+    expect(palavraPasseValida('test@123')).toBe(false) // sem maiúscula
+    expect(palavraPasseValida('TEST@123')).toBe(false) // sem minúscula
+    expect(palavraPasseValida('Test@abc')).toBe(false) // sem número
+    expect(palavraPasseValida('Test1234')).toBe(false) // sem carácter especial
+    expect(palavraPasseValida('Te@1abc')).toBe(false) // só 7 caracteres
+    expect(palavraPasseValida('Test 123')).toBe(false) // o espaço não é carácter especial
+    // Cada regra diz se está cumprida
+    const regras = regrasPalavraPasse('test')
+    expect(regras.length).toBe(5)
+    expect(regras.filter((regra) => regra.cumprida).length).toBe(1) // só a minúscula
+  })
+
+  it('Contas: a conta de teste existe, o email não se repete e a sessão guarda só o id', () => {
+    localStorage.clear()
+    sessionStorage.clear()
+    // A conta de teste é criada no arranque
+    prepararContas()
+    const teste = procurarConta(EMAIL_TESTE, 'Test@123')
+    expect(teste.id).toBe(1)
+    expect(procurarConta(EMAIL_TESTE, 'outra')).toBe(undefined)
+
+    // Conta nova e email repetido
+    const nova = criarConta('linda@exemplo.pt', 'Legacy#2030')
+    expect(nova.id).toBe(2)
+    expect(() => criarConta('linda@exemplo.pt', 'Legacy#2030')).toThrow('Já existe uma conta com este email.')
+
+    // Sessão
+    expect(obterContaSessao()).toBe(null)
+    iniciarSessao(nova.id)
+    expect(sessionStorage.getItem('legacy-idConta')).toBe('2')
+    expect(obterContaSessao()).toEqual({ id: 2, email: 'linda@exemplo.pt' })
+    expect(eContaTeste(obterContaSessao())).toBe(false)
+    iniciarSessao(teste.id)
+    expect(eContaTeste(obterContaSessao())).toBe(true)
+    terminarSessao()
+    expect(obterContaSessao()).toBe(null)
+  })
+
+  it('Criar conta e Entrar mostram os erros e iniciam a sessão', async () => {
+    localStorage.clear()
+    sessionStorage.clear()
+    prepararContas()
+    // Router a fingir: guarda a página para onde se mandou ir
+    const router = {
+      destino: null,
+      push(rota) {
+        this.destino = rota
+      },
+    }
+    const opcoes = { global: { mocks: { $router: router }, stubs: { RouterLink: true } } }
+
+    // Criar conta: palavra-passe fraca, depois uma boa
+    const criar = mount(CriarContaView, opcoes)
+    await criar.find('#conta-email').setValue('linda@exemplo.pt')
+    await criar.find('#conta-palavra-passe').setValue('legacy')
+    expect(criar.findAll('.regras .cumprida').length).toBe(1)
+    await criar.find('form').trigger('submit')
+    expect(criar.find('.erro').text()).toContain('ainda não cumpre todas as regras')
+    await criar.find('#conta-palavra-passe').setValue('Legacy#2030')
+    expect(criar.findAll('.regras .cumprida').length).toBe(5)
+    await criar.find('form').trigger('submit')
+    expect(obterContaSessao().email).toBe('linda@exemplo.pt')
+    expect(router.destino).toEqual({ name: 'inicio' })
+
+    // Entrar: palavra-passe errada, depois a certa (o email aceita maiúsculas)
+    terminarSessao()
+    const entrar = mount(EntrarView, opcoes)
+    await entrar.find('#entrar-email').setValue('Test@Email.com')
+    await entrar.find('#entrar-palavra-passe').setValue('errada')
+    await entrar.find('form').trigger('submit')
+    expect(entrar.find('.erro').text()).toContain('não estão certos')
+    await entrar.find('#entrar-palavra-passe').setValue('Test@123')
+    router.destino = null
+    await entrar.find('form').trigger('submit')
+    expect(eContaTeste(obterContaSessao())).toBe(true)
+    expect(router.destino).toEqual({ name: 'inicio' })
+    terminarSessao()
+  })
+
+  it('Router: sem sessão só se abrem Entrar e Criar conta; com sessão segue o onboarding', async () => {
+    localStorage.clear()
+    sessionStorage.clear()
+    prepararContas()
+    const legacy = preparar()
+
+    // Sem sessão
+    await router.push('/perfil')
+    expect(router.currentRoute.value.name).toBe('entrar')
+    await router.push('/criar-conta')
+    expect(router.currentRoute.value.name).toBe('criarConta')
+
+    // Com sessão: Entrar e Criar conta levam ao início, e as outras páginas abrem
+    iniciarSessao(1)
+    await router.push('/entrar')
+    expect(router.currentRoute.value.name).toBe('inicio')
+    await router.push('/perfil')
+    expect(router.currentRoute.value.name).toBe('perfil')
+
+    // Sem onboarding, tudo leva ao onboarding
+    legacy.onboardingFeito = false
+    await router.push('/atividades')
+    expect(router.currentRoute.value.name).toBe('onboarding')
+    terminarSessao()
+  })
+
+  it('Só a conta de teste vê o botão para avançar 30 dias', async () => {
+    const legacy = preparar()
+    const opcoes = { global: { stubs: { RouterLink: true } } }
+
+    // Outra conta: o menu não tem o botão
+    let wrapper = mount(BotaoAcoes, opcoes)
+    await wrapper.find('button.mais').trigger('click')
+    expect(wrapper.find('button.teste').exists()).toBe(false)
+
+    // Conta de teste: o botão avança a data
+    wrapper = mount(BotaoAcoes, { props: { contaTeste: true }, global: opcoes.global })
+    await wrapper.find('button.mais').trigger('click')
+    expect(wrapper.find('button.teste').text()).toBe('Avançar ' + DIAS_AVANCO_TESTE + ' dias')
+    await wrapper.find('button.teste').trigger('click')
+    expect(legacy.hoje).toBe('2027-01-13')
   })
 
   it('OdsIcone mostra o estado como classe', () => {

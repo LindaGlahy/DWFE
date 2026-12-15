@@ -4,24 +4,24 @@
   <p v-if="erro" class="erro">{{ erro }}</p>
   <p v-else-if="!catalogo.carregado" class="a-carregar">A carregar...</p>
   <template v-else>
-    <!-- Barra lateral, topo e página atual -->
-    <BarraLateral v-if="legacy.onboardingFeito" />
-    <div :class="{ conteudo: legacy.onboardingFeito }">
-      <SimuladorData v-if="legacy.onboardingFeito" />
+    <!-- Barra lateral, topo e página atual (a barra e o topo só aparecem com a sessão iniciada) -->
+    <BarraLateral v-if="mostrarMenus" />
+    <div :class="{ conteudo: mostrarMenus }">
+      <TopoPagina v-if="mostrarMenus" :email="conta.email" />
       <main>
         <RouterView />
       </main>
     </div>
     <!-- Botão + e janelas por cima da página -->
-    <BotaoAcoes v-if="legacy.onboardingFeito" />
-    <CardsEscolha />
-    <AvisoStorylet />
+    <BotaoAcoes v-if="mostrarMenus" :contaTeste="contaTeste" />
+    <CardsEscolha v-if="conta !== null" />
+    <AvisoStorylet v-if="conta !== null" />
   </template>
   <NotificacoesToast />
 </template>
 
 <script>
-import SimuladorData from './components/SimuladorData.vue'
+import TopoPagina from './components/TopoPagina.vue'
 import BarraLateral from './components/BarraLateral.vue'
 import BotaoAcoes from './components/BotaoAcoes.vue'
 import CardsEscolha from './components/CardsEscolha.vue'
@@ -29,21 +29,42 @@ import AvisoStorylet from './components/AvisoStorylet.vue'
 import NotificacoesToast from './components/NotificacoesToast.vue'
 import { useCatalogoStore } from './stores/catalogo'
 import { useLegacyStore } from './stores/legacy'
+import { eContaTeste, obterContaSessao } from './services/contas'
 
 export default {
-  components: { SimuladorData, BarraLateral, BotaoAcoes, CardsEscolha, AvisoStorylet, NotificacoesToast },
+  components: { TopoPagina, BarraLateral, BotaoAcoes, CardsEscolha, AvisoStorylet, NotificacoesToast },
   data() {
     return {
       catalogo: useCatalogoStore(),
       legacy: useLegacyStore(),
       erro: '',
+      conta: obterContaSessao(), // conta da sessão (null se ninguém tiver entrado)
     }
+  },
+  computed: {
+    // A barra lateral, o topo e o botão + só aparecem com a sessão iniciada e o onboarding feito
+    mostrarMenus() {
+      return this.conta !== null && this.legacy.onboardingFeito
+    },
+    // Só a conta de teste pode avançar o tempo
+    contaTeste() {
+      return eContaTeste(this.conta)
+    },
+  },
+  watch: {
+    // A sessão muda ao entrar e ao sair, e as duas acabam numa mudança de página
+    $route() {
+      const antes = this.conta
+      this.conta = obterContaSessao()
+      // Ao entrar, faz o mesmo que ao abrir a aplicação
+      if (antes === null && this.conta !== null && this.catalogo.carregado) this.legacy.abrirApp()
+    },
   },
   async created() {
     try {
       await this.catalogo.carregar()
-      // Ao abrir a aplicação: acerta a data e recalcula os estados dos ODS
-      this.legacy.abrirApp()
+      // Ao abrir a aplicação com a sessão iniciada: acerta a data e recalcula os estados dos ODS
+      if (this.conta !== null) this.legacy.abrirApp()
     } catch (erro) {
       this.erro = erro.message
     }

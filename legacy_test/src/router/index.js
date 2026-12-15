@@ -15,12 +15,18 @@ import CartaView from '../views/CartaView.vue'
 import EventosView from '../views/EventosView.vue'
 import EventoView from '../views/EventoView.vue'
 import NaoEncontradoView from '../views/NaoEncontradoView.vue'
+import EntrarView from '../views/EntrarView.vue'
+import CriarContaView from '../views/CriarContaView.vue'
 import { useLegacyStore } from '../stores/legacy'
+import { obterContaSessao } from '../services/contas'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     { path: '/', name: 'inicio', component: InicioView },
+    // Páginas abertas a quem ainda não entrou
+    { path: '/entrar', name: 'entrar', component: EntrarView, meta: { publica: true } },
+    { path: '/criar-conta', name: 'criarConta', component: CriarContaView, meta: { publica: true } },
     { path: '/onboarding', name: 'onboarding', component: OnboardingView },
     { path: '/atividades', name: 'atividades', component: AtividadesView },
     { path: '/atividades/catalogo', name: 'catalogo', component: CatalogoView },
@@ -44,6 +50,17 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const legacy = useLegacyStore()
+  const conta = obterContaSessao()
+  // Sem sessão, só se podem abrir as páginas Entrar e Criar conta
+  if (conta === null && !to.meta.publica) {
+    return { name: 'entrar' }
+  }
+  // Com a sessão iniciada, as páginas Entrar e Criar conta levam ao início
+  if (conta !== null && to.meta.publica) {
+    return { name: 'inicio' }
+  }
+  // Sem sessão (nas páginas Entrar e Criar conta), não há mais nada a verificar
+  if (conta === null) return
   // Sem onboarding, todas as páginas levam ao onboarding
   if (!legacy.onboardingFeito && to.name !== 'onboarding') {
     return { name: 'onboarding' }

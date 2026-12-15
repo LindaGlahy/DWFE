@@ -7,6 +7,10 @@ import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import App from './App.vue'
 import router from './router'
+import { prepararContas } from './services/contas'
+
+// Cria a conta de teste, se ainda não existir
+prepararContas()
 
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)

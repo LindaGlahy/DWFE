@@ -153,15 +153,33 @@ button.secundario:hover,
 
 /* Formulários */
 input[type='text'],
+input[type='email'],
+input[type='password'],
 select {
   padding: 10px;
-  border: 1px solid var(--contorno);
+  border: 1px solid var(--texto-secundario); /* contorno com contraste de 3:1 ou mais */
   border-radius: 8px;
   font: inherit;
 }
 
 label {
   cursor: pointer;
+}
+
+/* Páginas Entrar e Criar conta: um cartão estreito ao centro, com os campos uns por baixo dos outros */
+.entrada {
+  max-width: 420px;
+  margin: 48px auto;
+}
+
+.entrada form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.entrada button[type='submit'] {
+  margin-top: 8px;
 }
 
 .opcao {

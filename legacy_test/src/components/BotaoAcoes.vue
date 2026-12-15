@@ -1,10 +1,12 @@
 <template>
   <div class="acoes">
-    <!-- Menu com as três ações -->
+    <!-- Menu com as ações rápidas (e o botão da conta de teste) -->
     <div v-if="menuAberto" class="menu">
       <RouterLink class="botao" :to="{ name: 'atividades' }" @click="menuAberto = false">Registar ação</RouterLink>
       <RouterLink class="botao" :to="{ name: 'sorteio' }" @click="menuAberto = false">Sortear atividade ({{ custos.sorteio }} IP)</RouterLink>
       <RouterLink class="botao" :to="{ name: 'eventos' }" @click="menuAberto = false">Código de evento</RouterLink>
+      <!-- Só para a conta de teste: avança o tempo para se verem os prazos e as cartas -->
+      <button v-if="contaTeste" class="teste" @click="avancarTempo">Avançar {{ diasAvanco }} dias</button>
     </div>
     <button
       class="mais"
@@ -20,15 +22,33 @@
 <script>
 // Botão +: ações rápidas, sempre no canto inferior direito
 import { CUSTOS } from '../utils/regras'
+import { DIAS_AVANCO_TESTE } from '../services/contas'
+import { useLegacyStore } from '../stores/legacy'
+import { useNotificacoesStore } from '../stores/notificacoes'
+import { formatarData } from '../utils/datas'
 
 export default {
+  props: {
+    contaTeste: { type: Boolean, default: false },
+  },
   data() {
     return {
       // O menu começa fechado
       menuAberto: false,
       base: import.meta.env.BASE_URL,
       custos: CUSTOS,
+      diasAvanco: DIAS_AVANCO_TESTE,
+      legacy: useLegacyStore(),
+      notificacoes: useNotificacoesStore(),
     }
+  },
+  methods: {
+    // Avança a data da aplicação (só a conta de teste vê este botão)
+    avancarTempo() {
+      this.legacy.avancarDias(this.diasAvanco)
+      this.menuAberto = false
+      this.notificacoes.sucesso('Avançaste ' + this.diasAvanco + ' dias. Hoje é ' + formatarData(this.legacy.hoje) + '.')
+    },
   },
 }
 </script>
@@ -52,8 +72,19 @@ export default {
   gap: 8px;
 }
 
-.menu .botao {
+.menu .botao,
+.menu .teste {
   box-shadow: 0 4px 12px rgba(15, 24, 43, 0.2);
+}
+
+/* Botão da conta de teste: outra cor, para não se confundir com as ações do jogo */
+.menu .teste {
+  background: var(--ip);
+  color: var(--texto);
+}
+
+.menu .teste:hover {
+  background: var(--ip-subtil);
 }
 
 .mais {
