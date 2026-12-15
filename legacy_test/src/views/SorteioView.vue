@@ -5,12 +5,13 @@
     ref="ecra"
     class="sorteio"
     tabindex="0"
+    aria-labelledby="titulo-sorteio"
     :style="{ background: corFundo, color: corTexto }"
     @keyup.space.self="sortear"
   >
     <!-- Antes de sortear -->
     <template v-if="legacy.sorteioAtual === null">
-      <h1>Sortear uma atividade</h1>
+      <h1 id="titulo-sorteio">Sortear uma atividade</h1>
       <p>Por {{ custos.sorteio }} IP, menos do que custa escolher uma tarefa, recebes uma atividade ao acaso que cabe no teu tempo e nas tuas preferências.</p>
       <p class="secundario-texto">Tens {{ legacy.saldoIP }} IP · Sorteios hoje: {{ legacy.usosHoje.sorteios }} de {{ limites.sorteios }}</p>
       <button :disabled="!legacy.podeGastar('sorteio')" @click="sortear">Sortear ({{ custos.sorteio }} IP)</button>
@@ -21,7 +22,7 @@
     <template v-else>
       <OdsIcone :odsId="legacy.sorteioAtual.odsId" :tamanho="96" class="icone" />
       <p>ODS {{ ods.id }} · {{ ods.nome }}</p>
-      <h1>{{ atividade.titulo }}</h1>
+      <h1 id="titulo-sorteio">{{ atividade.titulo }}</h1>
       <p>{{ atividade.descricao }}</p>
       <p>{{ atividade.minutos }} min</p>
       <div class="botoes centrados">
@@ -118,8 +119,11 @@ export default {
   transition: background 0.4s, color 0.4s;
 }
 
-.sorteio:focus {
-  outline: none;
+/* Contorno quando o navegador mostra o foco (teclado): por dentro do ecrã,
+   na cor do texto, que contrasta com o fundo */
+.sorteio:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -8px;
 }
 
 .icone {
