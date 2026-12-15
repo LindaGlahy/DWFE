@@ -13,6 +13,8 @@ import CriarContaView from '../views/CriarContaView.vue'
 import EntrarView from '../views/EntrarView.vue'
 import BotaoAcoes from '../components/BotaoAcoes.vue'
 import router from '../router'
+import PerfilView from '../views/PerfilView.vue'
+import OnboardingView from '../views/OnboardingView.vue'
 import {
   DIAS_AVANCO_TESTE,
   EMAIL_TESTE,
@@ -729,6 +731,67 @@ describe('Legacy', () => {
     legacy.irParaData('2027-01-01')
     const carta = legacy.cartasRecebidas.find((c) => c.tipo === 'dezembro')
     expect(carta.paragrafos.join(' ')).toContain('Este ano concluíste 2 atividade(s), em 2 ODS diferente(s).')
+  })
+
+  it('Perfil: email da conta, terminar sessão e modo de cores', async () => {
+    localStorage.clear()
+    sessionStorage.clear()
+    prepararContas()
+    preparar()
+    iniciarSessao(1)
+    const legacy = useLegacyStore()
+    // Router a fingir: guarda a página para onde se mandou ir
+    const router = {
+      destino: null,
+      push(rota) {
+        this.destino = rota
+      },
+    }
+    const wrapper = mount(PerfilView, { global: { mocks: { $router: router }, stubs: { RouterLink: true, RouterView: true } } })
+    expect(wrapper.text()).toContain('Email: ' + EMAIL_TESTE)
+
+    // O modo de cores começa no claro e muda na store
+    expect(legacy.tema).toBe('claro')
+    await wrapper.find('input[value="escuro"]').setValue()
+    expect(legacy.tema).toBe('escuro')
+    await wrapper.find('input[value="automatico"]').setValue()
+    expect(legacy.tema).toBe('automatico')
+
+    // Terminar sessão
+    const sair = wrapper.findAll('button').find((botao) => botao.text() === 'Terminar sessão')
+    await sair.trigger('click')
+    expect(obterContaSessao()).toBe(null)
+    expect(router.destino).toEqual({ name: 'entrar' })
+  })
+
+  it('Onboarding: o modo de cores escolhe-se no passo 1 e começa no claro', async () => {
+    localStorage.clear()
+    const legacy = preparar()
+    const wrapper = mount(OnboardingView)
+    expect(wrapper.text()).toContain('Modo de cores')
+    expect(wrapper.find('input[value="claro"]').element.checked).toBe(true)
+    await wrapper.find('input[value="escuro"]').setValue()
+    expect(legacy.tema).toBe('escuro')
+  })
+
+  it('Cada conta tem o seu tema, e uma conta nova começa no claro', () => {
+    localStorage.clear()
+    const pinia = createPinia()
+    setActivePinia(pinia)
+    const legacy = preparar()
+    legacy.trocarConta(2, false)
+    legacy.mudarTema('escuro')
+    guardarJogo(pinia.state.value.legacy)
+    // Outra conta, no mesmo navegador: começa no claro
+    legacy.trocarConta(3, false)
+    expect(legacy.tema).toBe('claro')
+    guardarJogo(pinia.state.value.legacy)
+    // Ao voltar à primeira conta, o tema dela volta
+    legacy.trocarConta(2, false)
+    expect(legacy.tema).toBe('escuro')
+    // Recomeçar do zero volta ao claro
+    legacy.recomecar()
+    expect(legacy.tema).toBe('claro')
   })
 
   it('OdsIcone mostra o estado como classe', () => {

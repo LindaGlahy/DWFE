@@ -89,6 +89,6 @@ export default {
 }
 
 .regras .cumprida {
-  color: var(--marca);
+  color: var(--marca-texto);
 }
 </style>

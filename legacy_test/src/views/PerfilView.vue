@@ -54,6 +54,10 @@
 
     <button class="secundario" @click="recomecar">Recomeçar do zero</button>
 
+    <!-- Aparência: modo claro, escuro ou automático -->
+    <h2>Aparência</h2>
+    <EscolhaTema />
+
     <!-- Conta da sessão -->
     <h2>A tua conta</h2>
     <p v-if="conta !== null" class="secundario-texto">Email: {{ conta.email }}</p>
@@ -65,6 +69,7 @@
 </template>
 
 <script>
+import EscolhaTema from '../components/EscolhaTema.vue'
 import OdsIcone from '../components/OdsIcone.vue'
 import PedidoAjuda from '../components/PedidoAjuda.vue'
 import { useCatalogoStore } from '../stores/catalogo'
@@ -75,7 +80,7 @@ import { obterContaSessao, terminarSessao } from '../services/contas'
 import { NOMES_PILARES, NOMES_ESTADOS_ODS, NOMES_TEMPO, NOMES_PREFERENCIAS } from '../utils/textos'
 
 export default {
-  components: { OdsIcone, PedidoAjuda },
+  components: { EscolhaTema, OdsIcone, PedidoAjuda },
   data() {
     return {
       catalogo: useCatalogoStore(),
@@ -125,7 +130,7 @@ export default {
 .titulo {
   font-family: 'Fraunces', Georgia, serif;
   font-size: 1.2rem;
-  color: var(--marca);
+  color: var(--marca-texto);
   margin-top: -8px;
 }
 

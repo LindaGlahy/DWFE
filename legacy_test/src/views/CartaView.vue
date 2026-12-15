@@ -67,7 +67,7 @@ export default {
 
 <style scoped>
 .carta {
-  background: #fffaf0;
+  background: var(--papel);
   border: 2px solid var(--dourado);
   border-radius: 16px;
   padding: 24px;
@@ -78,6 +78,7 @@ export default {
 .legado {
   display: inline-block;
   background: var(--ip);
+  color: var(--escuro);
   padding: 4px 12px;
   border-radius: 999px;
   font-weight: 700;

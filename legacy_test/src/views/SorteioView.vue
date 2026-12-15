@@ -70,7 +70,7 @@ export default {
     corTexto() {
       if (this.legacy.sorteioAtual === null) return 'var(--texto)'
       if (this.ods.textoClaro) return 'var(--branco)'
-      return 'var(--texto)'
+      return 'var(--escuro)'
     },
   },
   // O ecrã fica com o foco para a barra de espaços funcionar
@@ -136,10 +136,12 @@ export default {
 
 button.branco {
   background: var(--branco);
-  color: var(--texto);
+  color: var(--escuro);
 }
 
+/* O fundo fica branco nos dois temas; ao passar o rato, o texto fica sublinhado */
 button.branco:hover {
-  background: var(--subtil);
+  background: var(--branco);
+  text-decoration: underline;
 }
 </style>

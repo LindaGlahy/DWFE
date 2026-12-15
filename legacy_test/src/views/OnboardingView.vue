@@ -3,13 +3,14 @@
   <section class="onboarding">
     <p class="secundario-texto">Passo {{ passo }} de 5</p>
 
-    <!-- Passo 1: nome -->
+    <!-- Passo 1: nome e modo de cores (o claro até a pessoa escolher) -->
     <div v-if="passo === 1">
       <h1>Bem-vindo ao Legacy</h1>
       <p>Transforma os 17 Objetivos de Desenvolvimento Sustentável em ações do teu dia a dia. O que fizeres hoje decide o mundo que o teu "eu de 2030" te vai descrever.</p>
       <label for="nome">Como te chamas?</label>
       <br />
       <input id="nome" ref="campoNome" v-model.trim="nome" type="text" placeholder="O teu nome" @keyup.enter="seguinte" />
+      <EscolhaTema class="tema" />
     </div>
 
     <!-- Passo 2: tempo disponível -->
@@ -71,6 +72,7 @@
 </template>
 
 <script>
+import EscolhaTema from '../components/EscolhaTema.vue'
 import OdsIcone from '../components/OdsIcone.vue'
 import { useCatalogoStore } from '../stores/catalogo'
 import { useLegacyStore } from '../stores/legacy'
@@ -79,7 +81,7 @@ import { useNotificacoesStore } from '../stores/notificacoes'
 import { NOMES_PILARES, NOMES_PREFERENCIAS } from '../utils/textos'
 
 export default {
-  components: { OdsIcone },
+  components: { EscolhaTema, OdsIcone },
   data() {
     return {
       catalogo: useCatalogoStore(),
@@ -164,6 +166,10 @@ export default {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.tema {
+  margin-top: 16px;
 }
 
 .icones {

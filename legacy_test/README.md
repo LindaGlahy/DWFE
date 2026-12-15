@@ -39,6 +39,10 @@ npm run test:unit  # testes com Vitest
 - Um jogo feito antes de haver contas fica com a primeira conta normal que entrar. Se a primeira a entrar for a conta de teste, ou se a data desse jogo estiver no futuro, esse jogo é apagado.
 - Usa cada conta num só separador de cada vez: com a mesma conta aberta em dois separadores, o último a mudar alguma coisa grava por cima do outro.
 
+## Aparência
+
+Escolhe o modo de cores no primeiro passo do onboarding, e muda-o quando quiseres no Perfil: claro, escuro ou automático (segue a definição do dispositivo). Até escolheres, é o claro. O modo fica guardado com o jogo de cada conta, por isso uma conta nova começa sempre no claro, e o "Recomeçar do zero" também volta ao claro (escolhe-se outra vez no onboarding). As páginas Entrar e Criar conta ficam no claro.
+
 ## Estrutura
 
 ```

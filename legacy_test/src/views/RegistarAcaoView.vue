@@ -165,7 +165,7 @@ export default {
   padding: 10px 14px;
   border-radius: var(--raio);
   background: var(--texto);
-  color: var(--branco);
+  color: var(--fundo);
   font-size: 0.9rem;
   line-height: 1.4;
 }

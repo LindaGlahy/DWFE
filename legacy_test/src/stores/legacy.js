@@ -37,6 +37,7 @@ export const useLegacyStore = defineStore('legacy', {
     areasInteresse: [],
     preferencias: [], // 'casa', 'sem_deslocacoes', 'sem_custos', 'sem_esforco'
     naoEParaMim: [], // ids de atividades que deixam de aparecer
+    tema: 'claro', // modo de cores: 'claro', 'escuro' ou 'automatico' (passo 1 do onboarding e Perfil)
 
     // Lista de atividades do utilizador
     // { id, atividadeId, odsId, titulo, estado: 'por_fazer' | 'concluida', dataAdicao, dataConclusao, origem }
@@ -254,6 +255,11 @@ export const useLegacyStore = defineStore('legacy', {
 
     definirPreferencias(lista) {
       this.preferencias = lista
+    },
+
+    // Muda o modo de cores (fica guardado com o jogo desta conta)
+    mudarTema(tema) {
+      this.tema = tema
     },
 
     // Todos os ODS começam "por descobrir"

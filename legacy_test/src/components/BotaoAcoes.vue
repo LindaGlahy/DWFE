@@ -84,8 +84,10 @@ export default {
   color: var(--escuro);
 }
 
+/* O fundo fica amarelo nos dois temas; ao passar o rato, o texto fica sublinhado */
 .menu .teste:hover {
-  background: var(--ip-subtil);
+  background: var(--ip);
+  text-decoration: underline;
 }
 
 .mais {

@@ -140,7 +140,7 @@ export default {
 
 .pilar,
 .subtitulo {
-  color: var(--marca);
+  color: var(--marca-texto);
   font-family: 'Noto Sans', system-ui, sans-serif;
   font-size: 0.8rem;
   font-weight: 700;

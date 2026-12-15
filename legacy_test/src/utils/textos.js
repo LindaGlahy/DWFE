@@ -54,3 +54,6 @@ export const NOMES_PREFERENCIAS = {
   sem_custos: 'Sem custos',
   sem_esforco: 'Sem esforço físico',
 }
+
+// Modos de cores (onboarding e página Perfil)
+export const NOMES_TEMAS = { claro: 'Claro', escuro: 'Escuro', automatico: 'Automático' }

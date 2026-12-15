@@ -11,12 +11,76 @@
   --marca: #11753f;
   --marca-hover: #085b2f;
   --marca-subtil: #daf1e2;
+  --marca-texto: #11753f; /* verde das ligações e de outros textos */
+  --sobre-marca: #ffffff; /* texto dos botões verdes */
   --ip: #f2b705;
   --ip-subtil: #ffecc5;
+  --ip-texto: #7b5c09; /* texto sobre o --ip-subtil */
   --erro: #a03c39;
   --erro-subtil: #ffe8e5;
   --dourado: #c38b29;
+  --papel: #fffaf0; /* fundo das cartas do "eu de 2030" */
   --raio: 12px;
+}
+
+/* Modo escuro: escolhido no perfil. Manter igual ao bloco do modo automático, mais abaixo.
+   Valores da coleção "Tokens" do Figma do Legacy (modo Dark). O --contorno e o --marca-texto são decisão nossa.
+   Contraste verificado com o WCAG 2.2 AA e com o APCA (GDD 10.1): texto corrido Lc 75 ou mais, outro texto Lc 60, ícones Lc 45.
+   O --branco, o --escuro, o --ip e o --dourado não mudam, porque são usados sobre cores fixas (ODS e amarelo dos IP). */
+.tema-escuro {
+  color-scheme: dark; /* os campos dos formulários também ficam escuros */
+  --fundo: #0f182b;
+  --superficie: #1f2a3f;
+  --subtil: #354055;
+  --texto: #f4f7fc;
+  --texto-secundario: #bfc8d7;
+  --contorno: #4d586e; /* diferente do --subtil, para o botão secundário mudar com o rato */
+  --marca: #4ac87b;
+  --marca-hover: #7bdf9c;
+  --marca-subtil: #19432e;
+  --marca-texto: #7bdf9c;
+  --sobre-marca: #0f182b;
+  --ip-subtil: #463304;
+  --ip-texto: #fbc958;
+  --erro: #fdaea7;
+  --erro-subtil: #5e1e1c;
+  --papel: #1f2a3f;
+}
+
+/* Modo automático: segue o modo do dispositivo. Manter igual ao bloco do modo escuro, mais acima. */
+@media (prefers-color-scheme: dark) {
+  .tema-automatico {
+    color-scheme: dark; /* os campos dos formulários também ficam escuros */
+    --fundo: #0f182b;
+    --superficie: #1f2a3f;
+    --subtil: #354055;
+    --texto: #f4f7fc;
+    --texto-secundario: #bfc8d7;
+    --contorno: #4d586e; /* diferente do --subtil, para o botão secundário mudar com o rato */
+    --marca: #4ac87b;
+    --marca-hover: #7bdf9c;
+    --marca-subtil: #19432e;
+    --marca-texto: #7bdf9c;
+    --sobre-marca: #0f182b;
+    --ip-subtil: #463304;
+    --ip-texto: #fbc958;
+    --erro: #fdaea7;
+    --erro-subtil: #5e1e1c;
+    --papel: #1f2a3f;
+  }
+}
+
+/* Ícones escuros (barra lateral) e o + branco: no modo escuro invertem a cor, para se verem bem */
+.tema-escuro nav img,
+.tema-escuro .mais img {
+  filter: invert(1);
+}
+
+@media (prefers-color-scheme: dark) {
+  .tema-automatico nav img,
+  .tema-automatico .mais img {
+    filter: invert(1);
+  }
 }
 
 * {
@@ -39,7 +103,7 @@ h3 {
 }
 
 a {
-  color: var(--marca);
+  color: var(--marca-texto);
 }
 
 main {
@@ -56,7 +120,7 @@ button,
   border: none;
   border-radius: 999px;
   background: var(--marca);
-  color: var(--branco);
+  color: var(--sobre-marca);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -113,7 +177,7 @@ button.secundario:hover,
 
 .etiqueta-ip {
   background: var(--ip-subtil);
-  color: #7b5c09;
+  color: var(--ip-texto);
   font-weight: 600;
 }
 
@@ -160,6 +224,8 @@ select {
   padding: 10px;
   border: 1px solid var(--texto-secundario); /* contorno com contraste de 3:1 ou mais */
   border-radius: 8px;
+  background: var(--superficie); /* no modo escuro, o navegador punha um cinzento que não é da paleta */
+  color: var(--texto);
   font: inherit;
 }
 

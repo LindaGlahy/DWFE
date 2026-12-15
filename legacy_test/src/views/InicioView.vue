@@ -143,7 +143,7 @@ export default {
 
 .ver {
   margin-left: auto;
-  color: var(--marca);
+  color: var(--marca-texto);
   font-weight: 600;
 }
 </style>

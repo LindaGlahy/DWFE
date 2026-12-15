@@ -53,7 +53,7 @@ h3 {
 
 .ver-mais {
   background: none;
-  color: var(--marca);
+  color: var(--marca-texto);
   padding: 4px 0;
   font-weight: normal;
   text-decoration: underline;

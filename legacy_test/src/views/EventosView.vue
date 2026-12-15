@@ -139,7 +139,7 @@ a.evento:hover {
 }
 
 .ver {
-  color: var(--marca);
+  color: var(--marca-texto);
   font-weight: 600;
 }
 
