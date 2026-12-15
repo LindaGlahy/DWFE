@@ -207,3 +207,32 @@ no gdd está que a " Privada (só tu) · 2 IP" também consta no limite?
 ```
 
 **O que o Claude fez:** extraiu o texto do GDD com o PDFKit, numa pasta à parte, e confirmou que sim: a ação privada conta para o limite. A tabela da secção 11.1 (p. 26) diz, para "Manter a prova privada": "O ODS acende e o saldo sobe 2 IP (até três ações sem fotografia por dia)". A secção 7.1 (p. 11) e a 9.1 (p. 22) falam de "ações sem fotografia" sem distinguir a visibilidade. O código já faz assim. Assinalou uma dúvida: uma ação privada com fotografia não entra no limite (o texto do GDD só fala de "sem fotografia"), mas ninguém a valida, e a p. 22 justifica o limite com "registos que ninguém pode verificar". Não alterou código.
+
+### 2026-12-15
+
+```text
+Não, segue o gdd como deve, só acho que precisa ter um aviso em hover, quando passar o rato em cima do botão "registar ação (+0 IP)". o aviso em hover deve deixar claro que não será atribuido nenhum ip por conta da fotografia. também é ideal que os botões 
+- Privada (só tu) · 2 IP
+- Amigos · 4 IP, ou 7 com fotografia
+- Pública · 6 IP, ou 10 com fotografia
+
+Devem ser (quando e somente nesta situação) 
+- Privada (só tu) · 0 IP, 2 IP com fotografia
+- Amigos · 0 IP, ou 7 com fotografia
+- Pública · 0 IP, ou 10 com fotografia
+```
+
+**O que o Claude fez:** na branch `feat/aviso-sem-ip`, mudou só a `RegistarAcaoView.vue`; a store e o `regras.js` ficaram iguais.
+- Com o limite das ações sem fotografia atingido, as opções passam a dizer "Privada (só tu) · 0 IP, 2 IP com fotografia", "Amigos · 0 IP, ou 7 com fotografia" e "Pública · 0 IP, ou 10 com fotografia". Os números vêm do `calcularIP`.
+- O botão "Registar ação (+0 IP)" mostra um aviso ao passar o rato ou com o foco do teclado: "Esta ação não vai dar IP, porque não tem fotografia e hoje já tiveste IP por 3 ações sem fotografia. Junta uma fotografia para ganhares IP." O Esc fecha-o.
+- Corrigiu o "Retirar" da fotografia: agora limpa o campo, para se poder voltar a escolher o mesmo ficheiro.
+
+Acrescentou um teste que monta a página. Resultado no projeto: `npm run test:unit -- --run` deu 27/27 e o `npm run build` funcionou. Confirmou num Chrome sem janela que o aviso aparece com o rato e com o foco e que fecha com o Esc. O critic correu duas vezes, sem bloqueantes; o grave e os menores foram corrigidos ou justificados no WORKLOG. Não fez commit.
+
+### 2026-12-15
+
+```text
+Vamos voltar trabalhar?
+```
+
+**O que o Claude fez:** não mexeu em ficheiros. Resumiu o ponto em que estava o trabalho: a branch `feat/aviso-sem-ip` estava pronta mas sem commit, e o PROMPTS.md tinha entradas de 14 e 15 dez por commitar. Perguntou se devia fazer o commit e juntar a branch à `main`.

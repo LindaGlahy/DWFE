@@ -5,8 +5,9 @@ import { setActivePinia, createPinia } from 'pinia'
 import { mount } from '@vue/test-utils'
 import { useCatalogoStore } from '../stores/catalogo'
 import { useLegacyStore } from '../stores/legacy'
-import { ATIVIDADES_INICIAIS, MAX_SUGESTOES_INICIAIS, MINUTOS_POR_TEMPO, calcularIP, pilarDoODS } from '../utils/regras'
+import { ATIVIDADES_INICIAIS, LIMITES, MAX_SUGESTOES_INICIAIS, MINUTOS_POR_TEMPO, calcularIP, pilarDoODS } from '../utils/regras'
 import OdsIcone from '../components/OdsIcone.vue'
+import RegistarAcaoView from '../views/RegistarAcaoView.vue'
 import ods from '../../public/data/ods.json'
 import atividades from '../../public/data/atividades.json'
 import eventos from '../../public/data/eventos.json'
@@ -408,6 +409,52 @@ describe('Legacy', () => {
     legacy.trocarSugestao()
     expect(legacy.saldoIP).toBe(0)
     expect(legacy.usosHoje.trocas).toBe(1)
+  })
+
+  it('Registar ação avisa quando a ação sem fotografia não dá IP', async () => {
+    const legacy = preparar()
+    const item = legacy.atividadesPorFazer[0]
+    const opcoes = { global: { mocks: { $route: { params: { id: item.id } } }, stubs: { RouterLink: true } } }
+
+    // Antes do limite: valores normais e sem aviso
+    let wrapper = mount(RegistarAcaoView, opcoes)
+    expect(wrapper.text()).toContain('Privada (só tu) · 2 IP')
+    expect(wrapper.text()).not.toContain('2 IP com fotografia')
+    expect(wrapper.text()).toContain('Amigos · 4 IP, ou 7 com fotografia')
+    expect(wrapper.text()).toContain('Pública · 6 IP, ou 10 com fotografia')
+    expect(wrapper.find('.aviso-hover').exists()).toBe(false)
+
+    // Com o limite do dia atingido: 0 IP sem fotografia e aviso no botão
+    legacy.usosHoje.acoesSemFoto = LIMITES.acoesSemFoto
+    wrapper = mount(RegistarAcaoView, opcoes)
+    expect(wrapper.text()).toContain('Privada (só tu) · 0 IP, 2 IP com fotografia')
+    expect(wrapper.text()).toContain('Amigos · 0 IP, ou 7 com fotografia')
+    expect(wrapper.text()).toContain('Pública · 0 IP, ou 10 com fotografia')
+    expect(wrapper.find('button[type="submit"]').text()).toBe('Registar ação (+0 IP)')
+    expect(wrapper.find('button[type="submit"]').attributes('aria-describedby')).toBe('aviso-sem-ip')
+    expect(wrapper.find('.aviso-hover').text()).toContain('não vai dar IP')
+
+    // O Esc fecha o aviso (também com o foco num rádio) e o rato volta a abri-lo
+    await wrapper.find('button[type="submit"]').trigger('keyup', { key: 'Escape' })
+    expect(wrapper.find('.aviso-hover').classes()).toContain('fechado')
+    await wrapper.find('.botao-com-aviso').trigger('mouseenter')
+    expect(wrapper.find('.aviso-hover').classes()).not.toContain('fechado')
+    await wrapper.find('input[value="amigos"]').trigger('keyup', { key: 'Escape' })
+    expect(wrapper.find('.aviso-hover').classes()).toContain('fechado')
+
+    // Com fotografia já dá IP e o aviso desaparece
+    await wrapper.setData({ fotografia: 'foto.jpg', visibilidade: 'publica' })
+    expect(wrapper.find('button[type="submit"]').text()).toBe('Registar ação (+10 IP)')
+    expect(wrapper.find('.aviso-hover').exists()).toBe(false)
+
+    // Retirar limpa o campo do ficheiro, para se poder escolher o mesmo outra vez
+    // (no jsdom o campo começa vazio, por isso finge-se que tem um ficheiro escolhido)
+    const campo = wrapper.find('input[type="file"]').element
+    Object.defineProperty(campo, 'value', { value: 'C:\\fakepath\\foto.jpg', writable: true })
+    await wrapper.find('button.secundario').trigger('click')
+    expect(wrapper.vm.fotografia).toBe('')
+    expect(campo.value).toBe('')
+    expect(wrapper.find('button[type="submit"]').text()).toBe('Registar ação (+0 IP)')
   })
 
   it('OdsIcone mostra o estado como classe', () => {

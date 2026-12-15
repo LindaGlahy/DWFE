@@ -21,26 +21,31 @@
     </div>
 
     <!-- Formulário de registo -->
-    <form v-else-if="item.estado === 'por_fazer'" class="cartao" @submit.prevent="registar">
+    <form v-else-if="item.estado === 'por_fazer'" class="cartao" @submit.prevent="registar" @keyup.esc="avisoFechado = true">
       <h1>Registar ação</h1>
       <p><strong>{{ item.titulo }}</strong> · ODS {{ item.odsId }}</p>
 
       <h3>Fotografia (opcional)</h3>
-      <input type="file" accept="image/*" @change="escolherFoto($event)" />
+      <input ref="campoFoto" type="file" accept="image/*" @change="escolherFoto($event)" />
       <p v-if="fotografia !== ''" class="secundario-texto">
         Fotografia: {{ fotografia }}
-        <button type="button" class="secundario" @click="fotografia = ''">Retirar</button>
+        <button type="button" class="secundario" @click="retirarFoto">Retirar</button>
       </p>
 
+      <!-- Visibilidade: com o limite do dia atingido, sem fotografia dá 0 IP -->
       <h3>Quem pode ver?</h3>
       <label class="opcao">
-        <input v-model="visibilidade" type="radio" value="privada" /> Privada (só tu) · <strong>2 IP</strong>
+        <input v-model="visibilidade" type="radio" value="privada" /> Privada (só tu) ·
+        <strong>{{ ipSemFoto('privada') }} IP</strong>
+        <template v-if="limiteAtingido">, {{ ipComFoto('privada') }} IP com fotografia</template>
       </label>
       <label class="opcao">
-        <input v-model="visibilidade" type="radio" value="amigos" /> Amigos · <strong>4 IP</strong>, ou 7 com fotografia
+        <input v-model="visibilidade" type="radio" value="amigos" /> Amigos ·
+        <strong>{{ ipSemFoto('amigos') }} IP</strong>, ou {{ ipComFoto('amigos') }} com fotografia
       </label>
       <label class="opcao">
-        <input v-model="visibilidade" type="radio" value="publica" /> Pública · <strong>6 IP</strong>, ou 10 com fotografia
+        <input v-model="visibilidade" type="radio" value="publica" /> Pública ·
+        <strong>{{ ipSemFoto('publica') }} IP</strong>, ou {{ ipComFoto('publica') }} com fotografia
       </label>
 
       <p class="secundario-texto">
@@ -48,7 +53,16 @@
         Só a fotografia partilhada vai a validação e pode receber o bónus de 5 IP.
       </p>
 
-      <button type="submit">Registar ação (+{{ ipPrevisto }} IP)</button>
+      <!-- Botão de registo, com um aviso ao passar o rato quando não dá IP -->
+      <div class="botao-com-aviso" @mouseenter="avisoFechado = false" @focusin="avisoFechado = false">
+        <button type="submit" :aria-describedby="semIP ? 'aviso-sem-ip' : null">
+          Registar ação (+{{ ipPrevisto }} IP)
+        </button>
+        <span v-if="semIP" id="aviso-sem-ip" role="tooltip" class="aviso-hover" :class="{ fechado: avisoFechado }">
+          Esta ação não vai dar IP, porque não tem fotografia e hoje já tiveste IP por
+          {{ limites.acoesSemFoto }} ações sem fotografia. Junta uma fotografia para ganhares IP.
+        </span>
+      </div>
     </form>
 
     <p v-else class="secundario-texto">Esta atividade já foi registada.</p>
@@ -73,6 +87,7 @@ export default {
       visibilidade: 'privada', // privada por defeito
       fotografia: '',
       resultado: null,
+      avisoFechado: false, // o Esc fecha o aviso do botão
     }
   },
   computed: {
@@ -83,18 +98,42 @@ export default {
     ods() {
       return this.catalogo.procurarODS(this.item.odsId)
     },
+    // Já houve hoje as ações sem fotografia que dão IP
+    limiteAtingido() {
+      return this.legacy.usosHoje.acoesSemFoto >= this.limites.acoesSemFoto
+    },
+    // Esta ação não dá IP: não tem fotografia e o limite do dia já foi atingido
+    semIP() {
+      return this.fotografia === '' && this.limiteAtingido
+    },
     // O custo (ou ganho) aparece antes da ação
     ipPrevisto() {
-      if (this.fotografia === '' && this.legacy.usosHoje.acoesSemFoto >= LIMITES.acoesSemFoto) return 0
-      return calcularIP(this.visibilidade, this.fotografia !== '')
+      if (this.fotografia === '') return this.ipSemFoto(this.visibilidade)
+      return this.ipComFoto(this.visibilidade)
     },
   },
   methods: {
+    // IP de uma ação sem fotografia: 0 quando o limite do dia já foi atingido
+    ipSemFoto(visibilidade) {
+      if (this.limiteAtingido) return 0
+      return calcularIP(visibilidade, false)
+    },
+    // IP de uma ação com fotografia (valores do regras.js)
+    ipComFoto(visibilidade) {
+      return calcularIP(visibilidade, true)
+    },
     // No protótipo guarda-se só o nome do ficheiro da fotografia
     escolherFoto(evento) {
       if (evento.target.files.length > 0) {
         this.fotografia = evento.target.files[0].name
       }
+    },
+    // Retira a fotografia e limpa o campo, para se poder escolher o mesmo ficheiro outra vez
+    retirarFoto() {
+      this.fotografia = ''
+      this.$refs.campoFoto.value = ''
+      this.avisoFechado = false // o aviso volta a poder aparecer
+      this.$refs.campoFoto.focus() // o botão Retirar desaparece, o foco vai para o campo
     },
     // Regista a ação na store e mostra o resultado
     registar() {
@@ -109,6 +148,47 @@ export default {
 </script>
 
 <style scoped>
+/* Aviso do botão: aparece ao passar o rato ou com o foco do teclado */
+.botao-com-aviso {
+  position: relative;
+  display: inline-block;
+}
+
+.aviso-hover {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 320px;
+  max-width: calc(100vw - 48px);
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  border-radius: var(--raio);
+  background: var(--texto);
+  color: var(--branco);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* Ponte invisível para o rato poder passar do botão para o aviso */
+.aviso-hover::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 8px;
+}
+
+.botao-com-aviso:hover .aviso-hover,
+.botao-com-aviso:focus-within .aviso-hover {
+  display: block;
+}
+
+.botao-com-aviso .aviso-hover.fechado {
+  display: none;
+}
+
 .acende {
   margin: 16px auto;
   animation: acender 1s ease-out;
