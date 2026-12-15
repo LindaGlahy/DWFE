@@ -167,3 +167,43 @@ Depois faz commit do PROMPTS.md, push da fix/onboarding-e-sorteio e junta-a à m
 - a ordem dos passos e das ordenações do `sugestoesIniciais`.
 
 A store não mudou. Os testes deram 26/26 e o build funcionou. O critic correu duas vezes, sem bloqueantes nem graves; os menores foram corrigidos ou justificados no WORKLOG. Ficou uma pergunta para a utilizadora: a regra 4 deve abranger o `regras.js`? Depois deste registo seguem-se o commit, o push da branch e a junção à `main`.
+
+### 2026-12-14
+
+```text
+Faz push da main.
+```
+
+**O que o Claude fez:** fez o push da `main` (`86f0e70..d0c753a`). A `main` ficou igual à do GitHub, com a correção dos 2 bloqueantes e os testes novos. Esta entrada fica por commitar até à próxima branch.
+
+### 2026-12-14
+
+```text
+Sim, a regra das stores abrange também o src/utils/regras.js.
+```
+
+**O que o Claude fez:** alargou a regra de trabalho 4 do CLAUDE.md ao `src/utils/regras.js` e fez o mesmo na linha do critic.md. Não alterou código. Esta entrada fica por commitar até à próxima branch.
+
+### 2026-12-14
+
+```text
+existe algum limite de ip's que um utilizador pode obter?
+```
+
+**O que o Claude fez:** respondeu sem mexer no código. O saldo de IP não tem máximo: o GDD não define nenhum (CONTEXT.md, tabela "Valores do jogo") e o código também não (`ganharIP` só soma). O único limite é diário: só 3 ações sem fotografia dão IP por dia (`LIMITES.acoesSemFoto`). Explicou porque é que o saldo parece parado perto dos 20: os IP só se ganham ao registar atividades da lista, e acrescentar uma tarefa custa 5 IP, trocar a sugestão 3 e sortear 3. Confirmou com um teste numa cópia à parte (não entrou no projeto): 8 ações públicas com fotografia deram 80 IP; depois, 4 ações públicas sem fotografia deram mais 18 (a quarta deu 0), num total de 98.
+
+### 2026-12-14
+
+```text
+eu não consigo obter mais de 18 ip's...
+```
+
+**O que o Claude fez:** não mexeu no código. Explicou que 18 IP correspondem a 3 ações públicas sem fotografia (3 × 6), que é o limite diário do GDD (`LIMITES.acoesSemFoto`). O contador só volta a zero num dia novo (`novoDia` → `reiniciarDia`): à meia-noite real ou com o simulador de data. Com fotografia não há limite (10 IP na pública, 7 nos amigos). Assinalou um erro pequeno na `RegistarAcaoView`: depois de "Retirar", voltar a escolher o mesmo ficheiro não dispara o `change`, por isso a fotografia não volta a contar. Perguntou se quer que o corrija, ou se quer mudar a regra (o que exige autorização, porque mexe no `regras.js`).
+
+### 2026-12-14
+
+```text
+no gdd está que a " Privada (só tu) · 2 IP" também consta no limite?
+```
+
+**O que o Claude fez:** extraiu o texto do GDD com o PDFKit, numa pasta à parte, e confirmou que sim: a ação privada conta para o limite. A tabela da secção 11.1 (p. 26) diz, para "Manter a prova privada": "O ODS acende e o saldo sobe 2 IP (até três ações sem fotografia por dia)". A secção 7.1 (p. 11) e a 9.1 (p. 22) falam de "ações sem fotografia" sem distinguir a visibilidade. O código já faz assim. Assinalou uma dúvida: uma ação privada com fotografia não entra no limite (o texto do GDD só fala de "sem fotografia"), mas ninguém a valida, e a p. 22 justifica o limite com "registos que ninguém pode verificar". Não alterou código.
