@@ -30,6 +30,9 @@ export const MAX_SUGESTOES_INICIAIS = 12
 // Minutos máximos de uma atividade em cada escalão de tempo disponível (GDD 6.2 e 7.2; decisão nossa)
 export const MINUTOS_POR_TEMPO = { ate1h: 60, '1a3h': 180 }
 
+// Dias em que uma atividade concluída aparece na página Atividades (decisão nossa; os dados ficam guardados)
+export const DIAS_CONCLUIDAS_VISIVEIS = 30
+
 // IP ganhos ao registar uma ação, conforme a visibilidade e a fotografia
 export function calcularIP(visibilidade, temFoto) {
   if (visibilidade === 'publica') {

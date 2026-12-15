@@ -3,7 +3,7 @@
     <!-- Menu com as três ações -->
     <div v-if="menuAberto" class="menu">
       <RouterLink class="botao" :to="{ name: 'atividades' }" @click="menuAberto = false">Registar ação</RouterLink>
-      <RouterLink class="botao" :to="{ name: 'sorteio' }" @click="menuAberto = false">Sortear atividade (3 IP)</RouterLink>
+      <RouterLink class="botao" :to="{ name: 'sorteio' }" @click="menuAberto = false">Sortear atividade ({{ custos.sorteio }} IP)</RouterLink>
       <RouterLink class="botao" :to="{ name: 'eventos' }" @click="menuAberto = false">Código de evento</RouterLink>
     </div>
     <button
@@ -19,12 +19,15 @@
 
 <script>
 // Botão +: ações rápidas, sempre no canto inferior direito
+import { CUSTOS } from '../utils/regras'
+
 export default {
   data() {
     return {
       // O menu começa fechado
       menuAberto: false,
       base: import.meta.env.BASE_URL,
+      custos: CUSTOS,
     }
   },
 }

@@ -5,9 +5,10 @@ import { setActivePinia, createPinia } from 'pinia'
 import { mount } from '@vue/test-utils'
 import { useCatalogoStore } from '../stores/catalogo'
 import { useLegacyStore } from '../stores/legacy'
-import { ATIVIDADES_INICIAIS, LIMITES, MAX_SUGESTOES_INICIAIS, MINUTOS_POR_TEMPO, calcularIP, pilarDoODS } from '../utils/regras'
+import { ATIVIDADES_INICIAIS, DIAS_CONCLUIDAS_VISIVEIS, LIMITES, MAX_SUGESTOES_INICIAIS, MINUTOS_POR_TEMPO, calcularIP, pilarDoODS } from '../utils/regras'
 import OdsIcone from '../components/OdsIcone.vue'
 import RegistarAcaoView from '../views/RegistarAcaoView.vue'
+import AtividadesView from '../views/AtividadesView.vue'
 import ods from '../../public/data/ods.json'
 import atividades from '../../public/data/atividades.json'
 import eventos from '../../public/data/eventos.json'
@@ -455,6 +456,44 @@ describe('Legacy', () => {
     expect(wrapper.vm.fotografia).toBe('')
     expect(campo.value).toBe('')
     expect(wrapper.find('button[type="submit"]').text()).toBe('Registar ação (+0 IP)')
+  })
+
+  it('Atividades só mostra as concluídas dos últimos 30 dias, e os dados ficam guardados', async () => {
+    const legacy = preparar()
+    fazerAtividade(legacy, 1, 'privada', '')
+    const opcoes = { global: { stubs: { RouterLink: true } } }
+
+    // No próprio dia: aparece, com o aviso do "!"
+    let wrapper = mount(AtividadesView, opcoes)
+    expect(wrapper.text()).toContain('Concluídas nos últimos 30 dias (1)')
+    expect(wrapper.find('.aviso-historico').text()).toContain('ficam aqui durante ' + DIAS_CONCLUIDAS_VISIVEIS + ' dias')
+
+    // Ao fim de 29 dias ainda aparece (a data passa pelo 1 de janeiro, o que não muda nada aqui)
+    legacy.avancarDias(DIAS_CONCLUIDAS_VISIVEIS - 1)
+    wrapper = mount(AtividadesView, opcoes)
+    expect(wrapper.text()).toContain('Concluídas nos últimos 30 dias (1)')
+
+    // Uma segunda atividade feita agora aparece em primeiro
+    fazerAtividade(legacy, 2, 'privada', '')
+    wrapper = mount(AtividadesView, opcoes)
+    expect(wrapper.text()).toContain('Concluídas nos últimos 30 dias (2)')
+    const antiga = legacy.atividadesConcluidas[0].titulo
+    const recente = legacy.atividadesConcluidas[1].titulo
+    expect(wrapper.text().indexOf(recente)).toBeLessThan(wrapper.text().indexOf(antiga))
+
+    // Ao fim de 30 dias, a primeira desaparece e a recente fica
+    legacy.avancarDias(1)
+    wrapper = mount(AtividadesView, opcoes)
+    expect(wrapper.text()).toContain('Concluídas nos últimos 30 dias (1)')
+    expect(wrapper.text()).not.toContain(antiga)
+    expect(wrapper.text()).toContain(recente)
+
+    // Ao fim de mais 30 dias já não há nenhuma visível, mas as duas continuam guardadas na store
+    legacy.avancarDias(DIAS_CONCLUIDAS_VISIVEIS)
+    wrapper = mount(AtividadesView, opcoes)
+    expect(wrapper.text()).toContain('Concluídas nos últimos 30 dias (0)')
+    expect(wrapper.text()).toContain('Não concluíste nenhuma atividade nos últimos')
+    expect(legacy.atividadesConcluidas.length).toBe(2)
   })
 
   it('OdsIcone mostra o estado como classe', () => {
