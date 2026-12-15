@@ -236,3 +236,136 @@ Vamos voltar trabalhar?
 ```
 
 **O que o Claude fez:** não mexeu em ficheiros. Resumiu o ponto em que estava o trabalho: a branch `feat/aviso-sem-ip` estava pronta mas sem commit, e o PROMPTS.md tinha entradas de 14 e 15 dez por commitar. Perguntou se devia fazer o commit e juntar a branch à `main`.
+
+### 2026-12-15
+
+```text
+Faz o commit e junta à main
+```
+
+**O que o Claude fez:** voltou a correr os testes (27/27) e o build, que funcionou. Fez dois commits na `feat/aviso-sem-ip`: `6f93d95` "docs: registo de prompts de 14 dez" e `39062fb` "feat: aviso de 0 IP no registo de ações", com a `RegistarAcaoView.vue`, o `legacy.spec.js` e as entradas de 15 dez. Juntou a branch à `main` em fast-forward. Não fez push: a `main` está 2 commits à frente da `origin/main`. Não voltou a correr o critic, porque o código era o mesmo das duas passagens anteriores. As duas últimas entradas deste ficheiro ficam por commitar.
+
+### 2026-12-15
+
+```text
+Sim, faz push da main
+```
+
+**O que o Claude fez:** fez o push da `main` (`d0c753a..39062fb`). A `main` ficou igual à do GitHub, já com o aviso de 0 IP. As três últimas entradas deste ficheiro ficam por commitar até à próxima branch.
+
+### 2026-12-15
+
+```text
+- Sim, começa pelo outline do SorteioView
+
+- Sinto que a lista de atividades concluidas está demasiada extensa, a longo prazo se tornará inconsistente, o que acha de pôr um tempo para ficar aparecendo. Entretanto os dados devem continuar a ser guardados de alguma forma
+
+- Entendo que seja fixe ter ali a data e poder alterar para avançar a data, mas acho que será melhor modificar e colocar um botão junto no menu do "+" escrito algo como "avançar mês" que só pode estar disponível para um unico utilizador, o utilizador de demonstração. O que achas?
+```
+
+**O que o Claude fez:** na branch `fix/foco-sorteio` (criada a partir da `main`), trocou no `SorteioView.vue` o `.sorteio:focus { outline: none }` (o G1 da 2.ª passagem do critic) por um contorno `:focus-visible` de 3 px, por dentro do ecrã e na cor do texto. Pelo critic, deu à secção o nome do `h1` com `aria-labelledby`. O `OdsPainel` ficou como estava, porque o `aside` tem `tabindex="-1"`. Testes 27/27 e build a funcionar. Num Chrome sem janela, o contorno apareceu com o teclado e não com o rato; no carregamento direto da página também aparece. O critic não encontrou bloqueantes nem graves. Não fez commit. Para as concluídas, propôs mostrar só as dos últimos 30 dias, com um botão "Ver anteriores" e sem apagar dados. Para o "avançar mês", propôs tirar a data do topo e pôr um "Avançar no tempo" no menu do "+", com várias opções e só em modo de demonstração (endereço `/demo`; o router usa `createWebHistory`, por isso o endereço não leva `#`). As duas propostas mexem no `regras.js` ou na store e esperam pela decisão e pela autorização da utilizadora.
+
+### 2026-12-15
+
+```text
+1. Sim, pode deixar numa janela de 30 dias, mas deixe um disclaimer "!" dizendo que o histórico de concluidas ficam por 30 dias
+2. No "+" ficam só 30 dias, pq na demonstração eu vou mostrar o que um mês faz para os professores, no produto final não deve conter, apenas para uma conta especial de teste, pode até registar "test@email.com" e senha "Test@123"
+3. Não, pois os professores vão querer ver a app oficial e não um modo demo.
+
+Confirma as regras de senha da app:
+- pelo menos 1 letra maiuscula
+- pelo menos 1 letra minuscula
+- pelo menos 1 numero
+- pelo menos 1 caracter especial 
+
+Diz quais as correções que fizeste no sorteio?
+
+Não esqueça de manter o código simples e limpo, mantendo a linguagem que há nos módulos
+```
+
+**O que o Claude fez:** pôs a lista de concluídas da página Atividades a mostrar só os últimos 30 dias (`DIAS_CONCLUIDAS_VISIVEIS` no `regras.js`), com um aviso "!" e sem apagar dados. Acrescentou um teste. Testes 28/28 e build a funcionar. O critic não encontrou bloqueantes; o grave (os "3 IP" e "5 IP" escritos à mão nos botões) e os menores foram corrigidos ou justificados no WORKLOG. Explicou as correções do sorteio. Verificou que a app não tem login nem regras de palavra-passe e que o GDD não fala de contas. Por isso, ainda não fez o "+30 dias" da conta de teste e perguntou como fazer o login. Não fez commit.
+
+### 2026-12-15
+
+```text
+Sim, avança com o login, pega como base o legacy-web do meu colega.
+```
+
+**O que o Claude fez:** fez o login ao estilo da Ficha 08, com o fluxo e os textos do legacy-web (o CLAUDE.md não deixa copiar o código de lá). Criou o `services/contas.js` e as páginas Entrar e Criar conta, com as regras da palavra-passe. Acrescentou a guarda de sessão no router e a conta de teste `test@email.com` / `Test@123`, que é a única com "Avançar 30 dias" no menu do +. Tirou o simulador de data do topo e pôs lá o email e o botão "Terminar sessão". A store e o `regras.js` não mudaram. Testes 33/33, build a funcionar e fluxo verificado num Chrome sem janela. O critic não encontrou bloqueantes. Corrigiu 3 dos 4 graves: as janelas sem sessão, o README e o contraste dos campos. O G1 (um só jogo por navegador: a data avançada pela conta de teste passa para todas as contas) espera pela decisão da utilizadora. Os menores foram corrigidos ou justificados no WORKLOG. Não fez commit.
+
+### 2026-12-15
+
+```text
+1. Sim, apenas essa conta tem o seu jogo temporal, as restantes contas jogam com o tempo (hora e dia) atuais, autorizo mexer na store, se puder deixar sinalizado na store que é algo especial e extraordinário.
+2. Sim, pode aplicar
+3. Pode deixar a data apenas nesta conta, para que seja possível saber o dia em que a conta se encontra
+4. Pode desaparecer no dia 30 mesmo, sem problemas. A única coisa é, apesar de sumir na lista de concluidas, as atividades devem continuar a ser contadas para o fim de um ano ser possível saber as atividades feitas, como numa carta especial de fim de ano, precebe?
+
+- o botão de terminar sessão deve ficar no perfil, assim como o email associado
+- no perfil deve ficar o botão de alterar o modo claro para escuro, vice e versa e modo automático
+
+Após alterações pode fazer commits, cada um separado em commits separados, para progressão de código
+```
+
+**O que o Claude fez:**
+- Cada conta passou a ter o seu jogo (`idConta` e `trocarConta`), e o tempo simulado ficou marcado na store como "⚠ ESPECIAL E EXTRAORDINÁRIO" (`tempoSimulado` e `avancarTempoTeste`).
+- O topo mostra a data só na conta de teste. O email e o "Terminar sessão" passaram para o Perfil. O mínimo de 8 caracteres ficou.
+- A carta de dezembro já contava todas as atividades do ano; juntou um teste.
+- O modo claro, escuro e automático ficou no Perfil.
+- Fez quatro commits, um de cada vez, e verificou cada um sozinho: `5e5e0b2` (sorteio), `fd12669` (concluídas), `05abc78` (login) e `780b6bb` (jogo por conta). O commit do modo escuro ficou à espera da confirmação da store nova (regra 4).
+- O critic não encontrou bloqueantes; os graves foram corrigidos ou levados à utilizadora (detalhe no WORKLOG).
+
+### 2026-12-15
+
+```text
+ok, continua com o modo escuro
+```
+
+**O que o Claude fez:** acabou o modo escuro e o automático: as variáveis escuras em `main.css`, as cores fixas sobre os ODS e o amarelo, os ícones invertidos e as opções no Perfil. Verificou no Chrome, com capturas e dois separadores. Encontrou e corrigiu um erro em que um jogo vazio sem dono tapava o jogo da conta. Testes 37/37 e build a funcionar. Não fez o commit do modo escuro, porque a store nova `aparencia.js` precisa da confirmação da utilizadora (regra 4).
+
+### 2026-12-15
+
+```text
+analisa como está no legacy-web. Lembras que no gdd está o uso do APCA
+```
+
+**O que o Claude fez:** comparou o modo escuro com o legacy-web (tema por navegador, claro por defeito, as mesmas três opções e a mesma dica) e calculou o contraste com o APCA. A primeira paleta escura falhava em três pares, por isso passou a usar os tokens Dark do Figma. Juntou o `--marca-texto` para o verde em texto e mudou o `--contorno` escuro. Agora todos os pares passam o APCA e o WCAG AA. Encontrou um conflito no sorteio: nos ODS 3, 5, 9, 12 e 14, o APCA pede texto branco e o WCAG pede texto escuro. Não mexeu no `ods.json` nem fez commit. O critic deu 0 bloqueantes; as objeções foram corrigidas ou justificadas. Testes 37/37 e build a funcionar.
+
+### 2026-12-15
+
+```text
+1. tá ok, os ods devem ser os originais, eles não podem ser alterados.
+2. no onboarding é escolhido o tema inicial, mas até o utilizador escolher, será o claro por default
+3. Não, mas pode ser a contagem de atividades e até menção de quais os ods mais praticados, não é um relatório, mas uma parabenização por fazer a diferença.
+4. sim, na boa
+5. não há necessidade
+6. sim
+```
+
+**O que o Claude fez:**
+- Juntou à `main` o sorteio, as concluídas, o login e o jogo por conta, e fez push (`780b6bb`).
+- Escreveu as decisões no CLAUDE.md: os ODS ficam como os originais (o `ods.json` não se altera), e o `toLowerCase` e o `includes` em texto passam a ser permitidos.
+- Pôs a escolha do tema no passo 1 do onboarding, com o claro por defeito, num componente partilhado com o Perfil. Verificou no Chrome; testes 38/38 e build a funcionar.
+- A carta de dezembro com parabéns e os ODS mais praticados obriga a mexer na store, por isso ficou explicada e à espera da autorização (regra 4), tal como a store da aparência.
+- O critic deu 0 bloqueantes; o detalhe está no WORKLOG.
+
+### 2026-12-15
+
+```text
+como está no legacy-web? são duas stores também? lembra de manter o código todo simples e semelhante aos dos módulos
+```
+
+**O que o Claude fez:** analisou o legacy-web. Não tem nenhuma store do Pinia: o tema está num composable (`usePreferences.js`, Composition API), com `ref`, `watch`, `matchMedia` e `document.documentElement`, e há um TODO para o passar para a store da sessão, com o perfil do utilizador. O tema escolhe-se no passo 4 do onboarding e nas Definições. Propôs tirar a store `aparencia.js` e pôr o tema na store `legacy`, com o jogo de cada conta. Não alterou código: fica à espera da autorização (regra 4).
+
+### 2026-12-15
+
+```text
+sim, autorizo o tema na store legacy e a carta
+```
+
+**O que o Claude fez:**
+- Passou o tema para a store `legacy` (`tema` e `mudarTema`) e apagou a `aparencia.js`. Cada conta tem o seu tema, uma conta nova começa no claro, e as páginas Entrar e Criar conta ficam no claro. Verificou no Chrome com duas contas.
+- A carta de dezembro passou a dar os parabéns com a contagem do ano e os 3 ODS mais praticados (getter `odsMaisPraticados`). Um ano sem atividades não tem parabéns.
+- O critic correu antes de cada commit e não deu bloqueantes. O 3 escrito no getter ficou justificado (detalhe no WORKLOG).
+- Testes 40/40 e build a funcionar.
+- Commits: `5540f14` (modo de cores, branch `feat/modo-escuro`), `4fbaf9e` (carta, branch `feat/carta-dezembro`) e o `docs:` deste registo. Não fez push.
